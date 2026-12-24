@@ -5823,6 +5823,7 @@ body.is-intro-fullscreen .ambient-butterflies{
 <div id="live" class="sr" aria-live="polite"></div>
 
 
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" defer></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -5904,43 +5905,56 @@ const API = {
     this.inbox.rsvp.unshift({ token: payload.token, name: guest?.name || "Khách mời", answer: result.answer, at: result.updatedAt });
     return result;
   },
+  async uploadMemory(file, token, consent) {
+    const { data: { session } = {} } = supabaseClient ? await supabaseClient.auth.getSession() : {};
+    const headers = { apikey: SUPABASE_PUBLIC_KEY, authorization: `Bearer ${session?.access_token || SUPABASE_PUBLIC_KEY}`, "x-guest-token": token };
+    const form = new FormData(); form.append("file", file, file.name); form.append("consent", String(!!consent));
+    const response = await fetch(`${SUPABASE_URL}/functions/v1/shared-memory-upload`, { method: "POST", headers, body: form });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || `HTTP_${response.status}`);
+    return data;
+  },
+  async loadMemories(owner = false) {
+    const result = await this.functionRequest("shared-memory-list", owner ? { invitationId: this.invitationId } : {}, owner ? {} : { "x-guest-token": currentGuest()?.token || "" });
+    this.inbox.photos = Array.isArray(result.photos) ? result.photos.map(x => ({ id:x.id, name:x.guestName || "Khách mời", src:x.src, status:x.status, filename:x.filename, createdAt:x.createdAt })) : [];
+    return this.inbox.photos;
+  },
+  async connectOwner() {
+    const bootstrap = await this.functionRequest("owner-bootstrap", {});
+    this.invitationId = bootstrap.invitationId;
+    const list = await this.functionRequest("list-guests", { invitationId: this.invitationId });
+    D.guests = Array.isArray(list.guests) ? list.guests : [];
+    this.inbox.rsvp = Array.isArray(list.rsvps) ? list.rsvps : [];
+    await this.loadMemories(true);
+    this.ownerReady = true; this.ownerError = ""; S.ownerNote = ""; touch(); render();
+  },
   async initialize() {
     if (!GUEST_ONLY) return;
     S.invite = { status: "checking" };
     const guest = await this.resolveInvite(QS.get("invite"));
     S.invite = guest ? { status: "valid", guest } : { status: "invalid" };
+    if (guest) { try { await this.loadMemories(false); } catch (e) { console.warn("Không tải được album kỷ niệm", e); } }
     render();
   },
   async initializeOwner() {
     try {
       const { createClient } = await import("https://esm.sh/@supabase/supabase-js@2?bundle");
-      supabaseClient = createClient(SUPABASE_URL, SUPABASE_PUBLIC_KEY, {
-        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
-      });
-      let { data: { session } } = await supabaseClient.auth.getSession();
-      if (!session) {
-        const { data, error } = await supabaseClient.auth.signInAnonymously();
-        if (error) throw new Error("OWNER_ANON_AUTH_DISABLED: " + error.message);
-        session = data.session;
-      }
-      if (!session?.access_token) throw new Error("OWNER_SESSION_NOT_READY");
-      const bootstrap = await this.functionRequest("owner-bootstrap", {});
-      this.invitationId = bootstrap.invitationId;
-      const list = await this.functionRequest("list-guests", { invitationId: this.invitationId });
-      D.guests = Array.isArray(list.guests) ? list.guests : [];
-      this.inbox.rsvp = Array.isArray(list.rsvps) ? list.rsvps : [];
-      this.ownerReady = true;
-      this.ownerError = "";
-      touch();
-      render();
+      supabaseClient = createClient(SUPABASE_URL, SUPABASE_PUBLIC_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } });
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      if (!session?.access_token) { this.ownerReady = false; this.ownerError = "Đăng nhập bằng email Owner để tiếp tục."; render(); return; }
+      await this.connectOwner();
     } catch (error) {
-      this.ownerReady = false;
-      this.ownerError = error?.message || "Không thể kết nối máy chủ.";
-      S.ownerNote = this.ownerError.includes("OWNER_ANON_AUTH_DISABLED")
-        ? "Cần bật Anonymous Sign-ins trong Supabase → Authentication → Providers để máy chủ nhận diện thiết bị Owner. Khách mời vẫn không cần đăng nhập."
-        : "Chưa kết nối được khu vực Owner với Supabase: " + this.ownerError;
+      this.ownerReady = false; this.ownerError = error?.message || "Không thể kết nối máy chủ.";
+      S.ownerNote = this.ownerError.includes("owner_not_allowlisted") ? "Email này chưa được cấp quyền Owner." : "Chưa kết nối được khu vực Owner: " + this.ownerError;
       render();
     }
+  },
+  async loginOwner(email, password) {
+    const { createClient } = await import("https://esm.sh/@supabase/supabase-js@2?bundle");
+    if (!supabaseClient) supabaseClient = createClient(SUPABASE_URL, SUPABASE_PUBLIC_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } });
+    const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+    if (error) throw error;
+    await this.connectOwner();
   },
   async refreshGuests() {
     const list = await this.ownerRequest("list-guests", { invitationId: this.invitationId });
@@ -5981,7 +5995,7 @@ let D = (() => {
     return merged;
   } catch { return structuredClone(DEFAULT_DATA); }
 })();
-const S = { mode: "view", opened: false, opening: false, introPlayed: false, tab: "content", pic: 0, page: 0, rsvp: "", photoSrc: "", ownerNote: "", prevIdx: 0, invite: { status: "none" }, viewOpen: false };
+const S = { mode: "view", opened: false, opening: false, introPlayed: false, tab: "content", pic: 0, page: 0, rsvp: "", photoSrc: "", photoFile: null, selectedAlbumIds: [], ownerNote: "", prevIdx: 0, invite: { status: "none" }, viewOpen: false };
 
 /* Tự lưu nháp: lưu thật vào localStorage của trình duyệt này (không phải máy chủ) */
 let saveTimer;
@@ -6351,14 +6365,15 @@ function guestHTML() {
       </div>
       <h2 id="h-mem">Kỷ niệm</h2>
       <p class="muted">${g.length ? "Bấm vào một ảnh để xem lớn" : "Chưa có ảnh nào được đăng. Bấm vào một ô để xem thử khung xem ảnh."}</p>
+      ${gst ? `<div style="margin:0 auto 16px;max-width:520px"><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button type="button" class="btn o sm" data-act="album-download" style="flex:1;min-width:145px">Tải toàn bộ album ZIP</button><button type="button" class="btn sm" data-act="album-download" data-selected="1" style="flex:1;min-width:145px" ${S.selectedAlbumIds.length ? "" : "disabled"}>Tải ảnh đã chọn</button></div><label style="display:flex;justify-content:center;gap:8px;align-items:center;margin-top:10px;font-size:14px"><input type="checkbox" data-act="album-select-all" ${API.inbox.photos.length && S.selectedAlbumIds.length === API.inbox.photos.length ? "checked" : ""}>Chọn tất cả ảnh đã duyệt</label><p class="msg" id="album-download-status" role="status" aria-live="polite" style="margin:8px 0 0"></p></div>` : ""}
       <div class="mgrid" id="mgrid">${g.length
-        ? g.map((x, i) => `<button type="button" class="tile" data-act="photo-open" data-i="${i}" aria-label="Xem ảnh ${i + 1} / ${g.length}">${img(x.src, "ph", "")}</button>`).join("")
+        ? g.map((x, i) => `<div style="position:relative;min-width:0"><button type="button" class="tile" data-act="photo-open" data-i="${i}" aria-label="Xem ảnh ${i + 1} / ${g.length}">${img(x.src, "ph", "")}</button>${gst && x.id ? `<label style="position:absolute;top:8px;right:8px;z-index:2;background:rgba(255,255,255,.94);padding:5px 7px;border-radius:9px;box-shadow:0 2px 8px #0002"><input type="checkbox" data-act="album-select" data-id="${esc(x.id)}" ${S.selectedAlbumIds.includes(x.id) ? "checked" : ""} aria-label="Chọn ảnh ${i + 1}"></label>` : ""}</div>`).join("")
         : [0, 1, 2, 3, 4, 5].map(i => `<button type="button" class="tile empty" data-act="photo-open" data-i="${i}" aria-label="Xem ảnh mẫu ${i + 1} / 6"><div class="ph"></div></button>`).join("")}</div>
       <form class="card" data-form="photo" style="margin-top:24px" novalidate>
         <h3 style="font-size:20px;margin-bottom:8px">Góp một tấm ảnh</h3>
         ${gst ? "" : `<p class="msg warn">${inviteMsg()}</p>`}
-        <div class="drop"><label class="btn o sm" for="pf" style="display:inline-flex">Chọn ảnh</label><input id="pf" type="file" accept="image/jpeg,image/png,image/webp" class="sr" data-act="pic-file" ${gst ? "" : "disabled"}>
-          <div id="pp" class="muted">Chỉ nhận ảnh JPG, PNG, WebP (tối đa 10 MB). Không nhận video.</div></div>
+        <div class="drop"><label class="btn o sm" for="pf" style="display:inline-flex">Chọn ảnh</label><input id="pf" type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="sr" data-act="pic-file" ${gst ? "" : "disabled"}>
+          <div id="pp" class="muted">Chỉ nhận ảnh JPG, PNG, WebP, GIF (tối đa 15 MB). Không nhận video.</div></div>
         <label style="display:flex;gap:10px;align-items:flex-start;text-align:left;margin:14px 0;font-weight:400"><input id="pc2" type="checkbox" style="width:22px;height:22px;flex:none;accent-color:var(--rose)">Mình đồng ý cho chủ thiệp đăng ảnh này trong album.</label>
         <button class="btn" style="width:100%" ${gst ? "" : "disabled"}>Gửi ảnh để chủ thiệp duyệt</button>
         <p class="msg" id="pm" role="status"></p>
@@ -6421,6 +6436,7 @@ function bookHTML() {
    ===================================================================== */
 const TABS = [["cover","Ảnh bìa chờ"],["content","Nội dung"],["event","Buổi lễ"],["sched","Lịch trình"],["album","Album"],["guests","Khách mời"],["rsvp","RSVP"],["review","Duyệt"]];
 function ownerHTML() {
+  if (!API.ownerReady) return `<main class="own"><div class="card" style="max-width:480px;margin:24px auto"><h2 style="font-size:24px;margin-bottom:8px">Đăng nhập Owner</h2><p class="muted">Khu vực quản lý thiệp chỉ dành cho tài khoản Owner được cấp quyền.</p><form data-form="owner-login" novalidate><div class="field"><label for="owner-email">Email</label><input id="owner-email" type="email" autocomplete="username" required placeholder="Email Owner"></div><div class="field"><label for="owner-password">Mật khẩu</label><input id="owner-password" type="password" autocomplete="current-password" required></div><button class="btn" style="width:100%">Đăng nhập</button><p class="msg" id="owner-login-msg" role="status">${esc(API.ownerError || "")}</p></form></div></main>`;
   const bind = (k, label, type = "text") => `<div class="field"><label for="b-${k}">${label}</label>${type === "area" ? `<textarea id="b-${k}" data-bind="${k}" rows="2">${esc(D[k])}</textarea>` : `<input id="b-${k}" data-bind="${k}" type="${type}" value="${esc(D[k])}">`}</div>`;
   const real = !API.ownerReady ? `<div class="notice">${esc(API.ownerError ? S.ownerNote : "Đang kết nối khu vực Owner với Supabase…")}</div>` : `<div class="notice">Đã kết nối Supabase. Link khách mời và RSVP được xác thực bằng mã riêng của từng khách. Bản nháp nội dung giao diện vẫn lưu trên thiết bị này.</div>`;
   const panels = {
@@ -6707,6 +6723,75 @@ const ACT = {
     }
     syncMusicButton();
   },
+  "album-download": async b => {
+    const gst = currentGuest();
+    const status = text => note("album-download-status", text, "warn");
+    if (!gst || !gst.token) return note("album-download-status", inviteMsg(), "err");
+    if (!window.JSZip) return note("album-download-status", "Không tải được thư viện tạo ZIP. Hãy tải lại trang và thử lại.", "err");
+    b.disabled = true;
+    b.textContent = "Đang chuẩn bị album…";
+    status("Đang lấy danh sách ảnh đã được chủ thiệp duyệt…");
+    try {
+      const result = await API.functionRequest(
+        "shared-album-download",
+        { invitationId: API.invitationId || undefined },
+        { "x-guest-token": gst.token }
+      );
+      let files = Array.isArray(result.files) ? result.files : [];
+      if (b.dataset.selected === "1") {
+        const selected = new Set(S.selectedAlbumIds);
+        files = files.filter(file => selected.has(file.id));
+      }
+      if (!files.length) {
+        status("Album hiện chưa có ảnh nào được chủ thiệp duyệt để tải xuống.");
+        return;
+      }
+      if (files.length > 250 || files.reduce((sum, f) => sum + (Number(f.size) || 0), 0) > 300 * 1048576) {
+        status("Album quá lớn để đóng gói an toàn trên trình duyệt. Hãy liên hệ chủ thiệp.");
+        return;
+      }
+      const zip = new JSZip();
+      let completed = 0;
+      for (const file of files) {
+        const response = await fetch(file.url);
+        if (!response.ok) throw new Error("Không tải được một số ảnh trong album.");
+        zip.file(file.filename || `anh-${completed + 1}`, await response.blob());
+        completed++;
+        status(`Đang tải ảnh ${completed}/${files.length}…`);
+      }
+      status("Đang đóng gói file ZIP…");
+      const blob = await zip.generateAsync(
+        { type: "blob", compression: "DEFLATE", compressionOptions: { level: 5 } },
+        meta => status(`Đang nén album… ${Math.round(meta.percent)}%`)
+      );
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "Album-ky-niem-GRADUATE.zip";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      status(`Đã tạo album ZIP gồm ${files.length} ảnh.`);
+    } catch (error) {
+      status(error?.message || "Không thể tải album lúc này. Hãy thử lại sau.");
+      const el = $("#album-download-status");
+      if (el) el.className = "msg err";
+    } finally {
+      b.disabled = false;
+      b.textContent = b.dataset.selected === "1" ? "Tải ảnh đã chọn" : "Tải toàn bộ album ZIP";
+    }
+  },
+  "album-select": inp => {
+    const id = inp.dataset.id; if (!id) return;
+    if (inp.checked) { if (!S.selectedAlbumIds.includes(id)) S.selectedAlbumIds.push(id); }
+    else S.selectedAlbumIds = S.selectedAlbumIds.filter(x => x !== id);
+    const btn = document.querySelector('[data-act="album-download"][data-selected="1"]'); if (btn) btn.disabled = !S.selectedAlbumIds.length;
+  },
+  "album-select-all": inp => {
+    S.selectedAlbumIds = inp.checked ? API.inbox.photos.map(x => x.id).filter(Boolean) : [];
+    render();
+  },
   "return-cover": () => {
     if (!S.opened && !S.opening) return;
     clearFairyIntroTimers();
@@ -6770,8 +6855,13 @@ const ACT = {
   },
   "pg-prev": () => page(-1), "pg-next": () => page(1),
   "pic-file": async (inp) => {
-    try { S.photoSrc = await toDataUrl(inp.files[0]); $("#pp").innerHTML = `<img src="${S.photoSrc}" alt="Ảnh xem trước">`; note("pm", ""); }
-    catch (e) { S.photoSrc = ""; note("pm", e.message, "err"); }
+    const file = inp.files?.[0]; if (!file) return;
+    try {
+      if (!/^image\/(jpeg|png|webp|gif)$/.test(file.type)) throw new Error("Chỉ nhận ảnh JPG, PNG, WebP hoặc GIF.");
+      if (file.size > 15 * 1048576) throw new Error("Ảnh quá lớn (tối đa 15 MB).");
+      S.photoFile = file; S.photoSrc = URL.createObjectURL(file);
+      $("#pp").innerHTML = `<img src="${S.photoSrc}" alt="Ảnh xem trước">`; note("pm", "");
+    } catch (e) { S.photoFile = null; S.photoSrc = ""; note("pm", e.message, "err"); }
   },
   tab: b => { S.tab = b.dataset.k; S.ownerNote = ""; render(); },
   "hero-file": async inp => { try { D.hero = await toDataUrl(inp.files[0]); touch(); render(); } catch (e) { note("om", e.message, "err"); } },
@@ -6786,7 +6876,15 @@ const ACT = {
     touch(); $("#alist").innerHTML = albumItems();
   },
   "album-del": b => { D.album.splice(+b.dataset.i, 1); touch(); $("#alist").innerHTML = albumItems(); },
-  mod: b => { const x = API.inbox[b.dataset.k].find(i => i.id === b.dataset.id); if (x) { x.status = b.dataset.s; say("Đã cập nhật trạng thái"); render(); } },
+  mod: async b => {
+    if (b.dataset.k === "photos") {
+      b.disabled = true;
+      try { await API.ownerRequest("shared-memory-moderate", { photoId: b.dataset.id, status: b.dataset.s }); await API.loadMemories(true); S.ownerNote = b.dataset.s === "approved" ? "Đã duyệt ảnh. Ảnh sẽ xuất hiện trong album khách mời." : "Đã từ chối/gỡ ảnh khỏi album."; render(); }
+      catch (e) { S.ownerNote = "Không thể cập nhật trạng thái ảnh: " + (e.message || "lỗi máy chủ"); render(); }
+      return;
+    }
+    const x = API.inbox[b.dataset.k].find(i => i.id === b.dataset.id); if (x) { x.status = b.dataset.s; say("Đã cập nhật trạng thái"); render(); }
+  },
   "slot-file": inp => {
     const f = inp.files[0]; if (!f) return;
     if (!/^image\/(jpeg|png|webp)$/.test(f.type)) return note("om", "Chỉ nhận ảnh JPG, PNG hoặc WebP.", "err");
@@ -6901,10 +6999,24 @@ document.addEventListener("submit", async e => {
     if (!S.rsvp) return note("rm", "Bạn chọn một phản hồi nhé.", "err");
     send("rsvp", {token: gst.token, name: gst.name, answer: S.rsvp}, "rm", "Đã gửi phản hồi. Cảm ơn bạn!");
   } else if (k === "photo") {
-    if (!currentGuest()) return note("pm", inviteMsg(), "err");
-    if (!S.photoSrc) return note("pm", "Bạn chọn một tấm ảnh trước nhé.", "err");
+    const gst = currentGuest();
+    if (!gst) return note("pm", inviteMsg(), "err");
+    if (!S.photoFile) return note("pm", "Bạn chọn một tấm ảnh trước nhé.", "err");
     if (!$("#pc2").checked) return note("pm", "Bạn cần đồng ý cho đăng ảnh.", "err");
-    if (await send("photos", {name: currentGuest().name, token: currentGuest().token, src: S.photoSrc}, "pm", "Đã gửi ảnh, đang chờ chủ thiệp duyệt.")) { S.photoSrc = ""; $("#pp").textContent = "Đã nhận. Bạn có thể chọn ảnh khác."; $("#pc2").checked = false; }
+    const submitBtn = e.target.querySelector('button[type="submit"],button:not([type])'); submitBtn.disabled = true; note("pm", "Đang tải ảnh lên…", "warn");
+    try {
+      await API.uploadMemory(S.photoFile, gst.token, true);
+      if (S.photoSrc) URL.revokeObjectURL(S.photoSrc);
+      S.photoFile = null; S.photoSrc = ""; e.target.reset(); $("#pp").textContent = "Ảnh đã được gửi. Bạn có thể chọn ảnh khác.";
+      note("pm", "Đã gửi ảnh thành công. Ảnh đang chờ Owner duyệt.", "ok");
+    } catch (err) { note("pm", err.message === "file_size_limit" ? "Ảnh vượt quá 15 MB." : err.message === "unsupported_image_type" ? "Định dạng ảnh chưa được hỗ trợ." : "Gửi ảnh chưa thành công. Vui lòng thử lại.", "err"); }
+    finally { submitBtn.disabled = false; }
+  } else if (k === "owner-login") {
+    const email = $("#owner-email").value.trim(), password = $("#owner-password").value;
+    const btn = e.target.querySelector("button"); btn.disabled = true; note("owner-login-msg", "Đang xác thực tài khoản…", "warn");
+    try { await API.loginOwner(email, password); }
+    catch (err) { note("owner-login-msg", err.message.includes("Invalid login credentials") ? "Email hoặc mật khẩu không chính xác." : err.message.includes("owner_not_allowlisted") ? "Email này chưa được cấp quyền Owner." : "Không thể đăng nhập. Kiểm tra tài khoản và thử lại.", "err"); }
+    finally { btn.disabled = false; }
   } else if (k === "wish") {
     const gst = currentGuest(), msg = $("#gm").value.trim();
     if (!gst) return note("gt", inviteMsg(), "err");
