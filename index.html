@@ -1964,6 +1964,14 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 #info .info-portrait{display:block;width:100%;height:100%;max-height:252px;object-fit:contain;object-position:center bottom;}
 @media(max-width:380px){#info .info-visual-grid{grid-template-columns:minmax(0,.9fr) minmax(0,1fr) minmax(0,.9fr);gap:5px}#info .info-time-frame{min-height:138px;border-width:3px}#info .info-photo-frame{height:235px;min-height:235px;border-width:3px}#info .info-portrait{max-height:229px}#info .info-time-copy .muted{font-size:11px}#info .info-time-copy strong{font-size:18px}#info .info-cat-in-frame{width:66px;height:66px}#info .info-date-col .disp{font-size:18px!important}}
 
+
+.schedule-edit-row .field input { min-width:0; }
+@media (max-width:520px) {
+  .schedule-edit-row { grid-template-columns: minmax(82px,.72fr) minmax(0,1.5fr) auto !important; gap:6px !important; }
+  .schedule-edit-row .field label { font-size:12px; }
+  .schedule-edit-row .field input { padding:10px 8px; font-size:14px; }
+  .schedule-edit-row > button { padding:9px 10px; min-width:0; }
+}
 </style>
 
 <style id="graduate-consolidated-and-upgrade">
@@ -6667,8 +6675,6 @@ body.is-data-loading::after{content:"Đang chuẩn bị thiệp…";position:fix
 #mem .media-video-thumb video{display:block;width:100%;height:100%;object-fit:cover;}
 #mem .media-video-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:rgba(255,250,252,.9);color:var(--rose);font-size:16px;padding-left:2px;box-shadow:0 2px 12px #0003;pointer-events:none;}
 #mem .media-video-label{position:absolute;left:7px;bottom:7px;padding:2px 7px;border-radius:20px;background:rgba(40,24,31,.75);color:#fff;font:700 10px var(--font-ui);letter-spacing:.06em;pointer-events:none;}
-#mem .album-select-check{position:absolute;top:7px;right:7px;z-index:2;width:auto;margin:0;background:rgba(255,255,255,.94);padding:5px 7px;border-radius:9px;box-shadow:0 2px 8px #0002;}
-#mem .album-select-check input{width:18px;height:18px;margin:0;accent-color:var(--rose);}
 #mem .album-pagination{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:7px;margin:12px auto 8px;max-width:1040px;}
 #mem .album-page-btn{min-width:36px;height:36px;padding:0 9px;border:1.5px solid rgba(153,73,95,.35);border-radius:11px;background:rgba(255,255,255,.8);color:var(--rose);font:700 14px var(--font-ui);}
 #mem .album-page-btn.active{background:var(--rose);border-color:var(--rose);color:#fff;box-shadow:0 3px 10px rgba(153,73,95,.18);}
@@ -6956,6 +6962,7 @@ const DEFAULT_DATA = {
   sender: "Đặng Thị Ngân", name: "ĐẶNG THỊ NGÂN", year: "2027",
   quote: "the best is yet to come",
   message: "Cảm ơn bạn đã là một phần thanh xuân của mình.",
+  memoryNote: "Cảm ơn bạn đã cùng mình lưu giữ những khoảnh khắc thật đẹp của thanh xuân.",
   hero: "", photoFreshman: "", photoCurrent: "", dateImg: "",
   heroMemoryId: "", heroPosition: "50% 50%", heroScale: 1,
   photoFreshmanMemoryId: "", photoFreshmanPosition: "50% 50%", photoFreshmanScale: 1,
@@ -7228,7 +7235,7 @@ let D = (() => {
     return merged;
   } catch { return structuredClone(DEFAULT_DATA); }
 })();
-const S = { mode: "view", opened: false, opening: false, introPlayed: false, tab: "content", pic: 0, page: 0, albumPage: 0, rsvp: "", photoSrc: "", photoFile: null, photoFiles: [], ownerMemoryFiles: [], selectedAlbumIds: [], ownerNote: "", prevIdx: 0, invite: { status: "none" }, viewOpen: false, dataReady: false, openRequested: false };
+const S = { mode: "view", opened: false, opening: false, introPlayed: false, tab: "content", pic: 0, page: 0, albumPage: 0, rsvp: "", photoSrc: "", photoFile: null, photoFiles: [], ownerMemoryFiles: [], ownerNote: "", prevIdx: 0, invite: { status: "none" }, viewOpen: false, dataReady: false, openRequested: false };
 
 /* Tự lưu nháp: lưu thật vào localStorage của trình duyệt này (không phải máy chủ) */
 let saveTimer;
@@ -7365,7 +7372,7 @@ function guestHTML() {
   const albumGridHTML = g.length
     ? albumPageItems.map((x, localIndex) => {
         const i = albumStart + localIndex;
-        return `<div class="memory-grid-item"><button type="button" class="tile ${isVideoMedia(x) ? "tile-video" : ""}" data-act="photo-open" data-i="${i}" aria-label="${isVideoMedia(x) ? "Xem video" : "Xem ảnh"} ${i + 1} / ${g.length}">${mediaThumbHTML(x, i, g.length)}</button>${gst && x.id ? `<label class="album-select-check"><input type="checkbox" data-act="album-select" data-id="${esc(x.id)}" ${S.selectedAlbumIds.includes(x.id) ? "checked" : ""} aria-label="Chọn mục ${i + 1}"></label>` : ""}</div>`;
+        return `<div class="memory-grid-item"><button type="button" class="tile ${isVideoMedia(x) ? "tile-video" : ""}" data-act="photo-open" data-i="${i}" aria-label="${isVideoMedia(x) ? "Xem video" : "Xem ảnh"} ${i + 1} / ${g.length}">${mediaThumbHTML(x, i, g.length)}</button></div>`;
       }).join("")
     : [0,1,2,3,4,5].map(i => `<button type="button" class="tile empty" data-act="photo-open" data-i="${i}" aria-label="Xem ảnh mẫu ${i + 1} / 6"><div class="ph"></div></button>`).join("");
   const heroImageKey = (D.heroMemoryId || D.hero) ? "hero" : "photoCurrent";
@@ -7656,10 +7663,9 @@ function guestHTML() {
       <h2 id="h-mem">Kỷ niệm</h2>
       <p class="muted">${g.length ? "Bấm vào một ảnh nhỏ để mở trình xem ảnh" : "Chưa có ảnh nào được đăng. Những ảnh kỷ niệm sẽ xuất hiện tại đây."}</p>
       <div class="memory-feature" aria-label="Lời nhắn và ảnh kỷ niệm nổi bật">
-        <div class="memory-note">${esc(D.message || D.quote || "Cảm ơn bạn đã là một phần thanh xuân của mình.")}</div>
+        <div class="memory-note">${esc(D.memoryNote || D.message || D.quote || "Cảm ơn bạn đã là một phần thanh xuân của mình.")}</div>
         <figure class="memory-feature-photo">${featuredMemory?.src ? `<img src="${esc(featuredMemory.src)}" alt="Ảnh kỷ niệm nổi bật" style="${photoCropStyle("memoryFeature")}" loading="eager" decoding="async">` : `<div class="memory-empty">Ảnh kỷ niệm nổi bật sẽ xuất hiện ở đây</div>`}</figure>
       </div>
-      ${gst ? `<div style="margin:0 auto 16px;max-width:520px"><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button type="button" class="btn o sm" data-act="album-download" style="flex:1;min-width:145px">Tải toàn bộ album ZIP</button><button type="button" class="btn sm" data-act="album-download" data-selected="1" style="flex:1;min-width:145px" ${S.selectedAlbumIds.length ? "" : "disabled"}>Tải mục đã chọn</button></div><label style="display:flex;justify-content:center;gap:8px;align-items:center;margin-top:10px;font-size:14px"><input type="checkbox" data-act="album-select-all" ${API.inbox.photos.length && S.selectedAlbumIds.length === API.inbox.photos.length ? "checked" : ""}>Chọn tất cả mục đã duyệt</label><p class="msg" id="album-download-status" role="status" aria-live="polite" style="margin:8px 0 0"></p></div>` : ""}
       ${albumPagerHTML}
       <div class="mgrid" id="mgrid">${albumGridHTML}</div>
       ${albumPagerHTML}
@@ -7785,10 +7791,24 @@ function ownerHTML() {
         </div>
       </div>
       <div class="fgrid c2">${bind("sender","Tên người gửi thiệp")}${bind("year","Năm tốt nghiệp")}${bind("name","Tên in trên thiệp (Enter để xuống dòng)","area")}${bind("quote","Câu trích dẫn")}</div>
-      ${bind("message","Lời nhắn bên cạnh ảnh","area")}
-      <p class="muted" style="margin:6px 0 0">Lời nhắn này sẽ hiển thị ở cột bên phải ảnh trong phần đầu thiệp.</p>`,
-    event: `<div class="fgrid c2">${bind("date","Ngày tổ chức","date")}${bind("time","Giờ tổ chức","time")}${bind("venue","Địa điểm")}${bind("address","Địa chỉ")}</div>
-      <p class="muted" style="margin:6px 0 0">Thông tin ngày, giờ và địa điểm sẽ được cập nhật khi xuất bản thiệp.</p>`,
+      ${bind("message","Lời nhắn trong Little Note","area")}
+      <p class="muted" style="margin:6px 0 12px">Hiển thị trong tấm Little Note ở phần đầu thiệp.</p>
+      ${bind("memoryNote","Lời nhắn riêng trong mục Kỷ niệm (Album)","area")}
+      <p class="muted" style="margin:6px 0 0">Hiển thị cạnh ảnh lớn nổi bật trong mục Kỷ niệm. Nội dung này độc lập với Little Note.</p>`,
+    event: `<div class="fgrid c2">
+        ${bind("date","Ngày tổ chức","date")}${bind("time","Giờ tổ chức","time")}
+        ${bind("venue","Địa điểm")}${bind("address","Địa chỉ")}
+        ${bind("dress","Gợi ý trang phục")}
+        ${bind("contactName","Tên hiển thị ở mục liên hệ")}
+        ${bind("contactPhone","Số điện thoại liên hệ","tel")}
+      </div>
+      ${bind("contactNote","Lời nhắn ở mục liên hệ","area")}
+      <div class="divider"></div>
+      <h3 style="font-size:19px;margin:0 0 8px">Lịch trình ngày lễ</h3>
+      <p class="muted" style="margin:0 0 12px">M có thể tự đổi giờ, tên hoạt động, thêm hoặc xóa từng dòng. Lịch trình chỉ thay đổi trên thiệp khách sau khi xuất bản.</p>
+      <div id="slist">${schedRows()}</div>
+      <button class="btn o sm" type="button" data-act="sched-add" style="margin-top:10px">＋ Thêm hoạt động</button>
+      <p class="muted" style="margin:10px 0 0">Các thông tin này được lưu cùng phiên bản thiệp khi nhấn Xuất bản.</p>`,
     guests: guestsPanel(),
     rsvp: rsvpPanel(),
     review: reviewPanel()
@@ -7796,6 +7816,15 @@ function ownerHTML() {
   return `<main class="own"><div class="tabs" role="tablist">${TABS.map(([k, l]) => `<button role="tab" data-act="tab" data-k="${k}" aria-selected="${S.tab === k}">${l}${k === "review" ? ` <span class="chip">${pendingCount()}</span>` : ""}</button>`).join("")}</div>${real}${S.ownerNote ? `<div class="notice" role="status">${esc(S.ownerNote)}</div>` : ""}<div class="card" id="panel">${panels[S.tab]}</div></main>`;
 }
 const pendingCount = () => ["wishes", "photos"].reduce((n, k) => n + API.inbox[k].filter(x => x.status === "pending").length, 0);
+function schedRows() {
+  if (!Array.isArray(D.schedule)) D.schedule = [];
+  if (!D.schedule.length) return '<p class="muted">Chưa có hoạt động nào. Nhấn “Thêm hoạt động” để tạo lịch trình.</p>';
+  return D.schedule.map((item, i) => `<div class="item schedule-edit-row" style="display:grid;grid-template-columns:minmax(105px, .7fr) minmax(0, 2fr) auto;gap:8px;align-items:end;margin-bottom:8px">
+    <div class="field" style="margin:0"><label for="sched-time-${i}">Giờ</label><input id="sched-time-${i}" type="text" inputmode="numeric" placeholder="08:00" maxlength="5" data-sched="${i}:t" value="${esc(item.t || "")}"></div>
+    <div class="field" style="margin:0"><label for="sched-activity-${i}">Hoạt động</label><input id="sched-activity-${i}" type="text" placeholder="Tên hoạt động" data-sched="${i}:a" value="${esc(item.a || "")}"></div>
+    <button class="btn o sm" type="button" data-act="sched-del" data-i="${i}" aria-label="Xóa hoạt động ${i+1}">Xóa</button>
+  </div>`).join("");
+}
 function guestsPanel() {
   const active = API.publications.filter(p => p.is_active && !p.archived_at);
   const selected = API.publications.find(p => p.id === API.selectedPublicationId);
@@ -8095,75 +8124,6 @@ const ACT = {
     }
     syncMusicButton();
   },
-  "album-download": async b => {
-    const gst = currentGuest();
-    const status = text => note("album-download-status", text, "warn");
-    if (!gst || !gst.token) return note("album-download-status", inviteMsg(), "err");
-    if (!window.JSZip) return note("album-download-status", "Không tải được thư viện tạo ZIP. Hãy tải lại trang và thử lại.", "err");
-    b.disabled = true;
-    b.textContent = "Đang chuẩn bị album…";
-    status("Đang lấy danh sách ảnh đã được chủ thiệp duyệt…");
-    try {
-      const result = await API.functionRequest(
-        "shared-album-download",
-        { invitationId: API.invitationId || undefined },
-        { "x-guest-token": gst.token }
-      );
-      let files = Array.isArray(result.files) ? result.files : [];
-      if (b.dataset.selected === "1") {
-        const selected = new Set(S.selectedAlbumIds);
-        files = files.filter(file => selected.has(file.id));
-      }
-      if (!files.length) {
-        status("Album hiện chưa có ảnh hoặc video nào được chủ thiệp duyệt để tải xuống.");
-        return;
-      }
-      if (files.length > 250 || files.reduce((sum, f) => sum + (Number(f.size) || 0), 0) > 300 * 1048576) {
-        status("Album quá lớn để đóng gói an toàn trên trình duyệt. Hãy liên hệ chủ thiệp.");
-        return;
-      }
-      const zip = new JSZip();
-      let completed = 0;
-      for (const file of files) {
-        const response = await fetch(file.url);
-        if (!response.ok) throw new Error("Không tải được một số tệp trong album.");
-        zip.file(file.filename || `anh-${completed + 1}`, await response.blob());
-        completed++;
-        status(`Đang tải tệp ${completed}/${files.length}…`);
-      }
-      status("Đang đóng gói file ZIP…");
-      const blob = await zip.generateAsync(
-        { type: "blob", compression: "DEFLATE", compressionOptions: { level: 5 } },
-        meta => status(`Đang nén album… ${Math.round(meta.percent)}%`)
-      );
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "Album-ky-niem-GRADUATE.zip";
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 60000);
-      status(`Đã tạo album ZIP gồm ${files.length} ảnh/video.`);
-    } catch (error) {
-      status(error?.message || "Không thể tải album lúc này. Hãy thử lại sau.");
-      const el = $("#album-download-status");
-      if (el) el.className = "msg err";
-    } finally {
-      b.disabled = false;
-      b.textContent = b.dataset.selected === "1" ? "Tải mục đã chọn" : "Tải toàn bộ album ZIP";
-    }
-  },
-  "album-select": inp => {
-    const id = inp.dataset.id; if (!id) return;
-    if (inp.checked) { if (!S.selectedAlbumIds.includes(id)) S.selectedAlbumIds.push(id); }
-    else S.selectedAlbumIds = S.selectedAlbumIds.filter(x => x !== id);
-    const btn = document.querySelector('[data-act="album-download"][data-selected="1"]'); if (btn) btn.disabled = !S.selectedAlbumIds.length;
-  },
-  "album-select-all": inp => {
-    S.selectedAlbumIds = inp.checked ? API.inbox.photos.map(x => x.id).filter(Boolean) : [];
-    render();
-  },
   "return-cover": () => {
     if (!S.opened && !S.opening) return;
     clearFairyIntroTimers();
@@ -8421,7 +8381,10 @@ const ACT = {
     S.ownerNote = "Đang tạo phiên bản xuất bản trên Supabase…"; render();
     try {
       const content = {
-        sender:D.sender, name:D.name, year:D.year, date:D.date, time:D.time, venue:D.venue, address:D.address, message:D.message, quote:D.quote,
+        sender:D.sender, name:D.name, year:D.year, date:D.date, time:D.time, venue:D.venue, address:D.address,
+        dress:D.dress, contactName:D.contactName, contactPhone:D.contactPhone, contactNote:D.contactNote,
+        schedule:Array.isArray(D.schedule) ? D.schedule.filter(x => String(x.t || "").trim() || String(x.a || "").trim()).map(x => ({t:String(x.t || "").trim(),a:String(x.a || "").trim()})) : [],
+        message:D.message, memoryNote:D.memoryNote, quote:D.quote,
         hero:D.hero || "", heroMemoryId:D.heroMemoryId || "", heroPosition:D.heroPosition || "50% 50%", heroScale:photoScaleFor("hero"),
         photoFreshman:D.photoFreshman || "", photoFreshmanMemoryId:D.photoFreshmanMemoryId || "", photoFreshmanPosition:D.photoFreshmanPosition || "50% 50%", photoFreshmanScale:photoScaleFor("photoFreshman"),
         photoCurrent:D.photoCurrent || "", photoCurrentMemoryId:D.photoCurrentMemoryId || "", photoCurrentPosition:D.photoCurrentPosition || "50% 50%", photoCurrentScale:photoScaleFor("photoCurrent"),
