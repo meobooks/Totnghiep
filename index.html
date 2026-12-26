@@ -7318,7 +7318,7 @@ let D = (() => {
     return merged;
   } catch { return structuredClone(DEFAULT_DATA); }
 })();
-const S = { mode: "view", opened: false, opening: false, introPlayed: false, tab: "content", pic: 0, page: 0, albumPage: 0, rsvp: "", photoSrc: "", photoFile: null, ownerNote: "", prevIdx: 0, invite: { status: "none" }, viewOpen: false, dataReady: false, openRequested: false };
+const S = { mode: "view", opened: false, opening: false, introPlayed: false, tab: "content", pic: 0, page: 0, albumPage: 0, rsvp: "", photoSrc: "", photoFile: null, photoFiles: [], photoSrcs: [], ownerNote: "", prevIdx: 0, invite: { status: "none" }, viewOpen: false, dataReady: false, openRequested: false };
 
 /* Tự lưu nháp: lưu thật vào localStorage của trình duyệt này (không phải máy chủ) */
 let saveTimer;
@@ -7698,11 +7698,6 @@ function guestHTML() {
           <span class="muted dress-text">${esc(D.dress)}</span>
         </div>
       </div>` : ""}
-      <div class="schedule-area">
-        <img class="schedule-cat-string" src="./inline-814d99686e4f378c.webp" alt="" aria-hidden="true" draggable="false">
-        <h3 style="font-size:22px;margin:26px 0 12px">Lịch trình ngày lễ</h3>
-        <ol style="list-style:none;margin:0;padding:0">${D.schedule.map(s => `<li class="st"><em>${esc(s.t)}</em><span>${esc(s.a)}</span></li>`).join("")}</ol>
-      </div>
     </section>
 
     <section id="contact-me" class="fairy-guide-sec reveal-sec" aria-labelledby="h-contact">
@@ -7779,7 +7774,7 @@ function guestHTML() {
       <form class="card" data-form="photo" style="margin-top:24px" novalidate>
         <h3 style="font-size:20px;margin-bottom:8px">Góp một tấm ảnh</h3>
         ${gst ? "" : `<p class="msg warn">${inviteMsg()}</p>`}
-        <div class="drop"><label class="btn o sm" for="pf" style="display:inline-flex">Chọn ảnh hoặc video</label><input id="pf" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" class="sr" data-act="pic-file" ${gst ? "" : "disabled"}>
+        <div class="drop"><label class="btn o sm" for="pf" style="display:inline-flex">Chọn nhiều ảnh hoặc video</label><input id="pf" type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" class="sr" data-act="pic-file" ${gst ? "" : "disabled"}>
           <div id="pp" class="muted">Ảnh JPG, PNG, WebP, GIF: không giới hạn dung lượng trong ứng dụng. Video MP4, WebM, MOV tối đa 50 MB.</div></div>
         <label style="display:flex;gap:10px;align-items:flex-start;text-align:left;margin:14px 0;font-weight:400"><input id="pc2" type="checkbox" style="width:22px;height:22px;flex:none;accent-color:var(--rose)">Mình đồng ý cho chủ thiệp đăng ảnh này trong album.</label>
         <button class="btn" style="width:100%" ${gst ? "" : "disabled"}>Gửi ảnh/video để chủ thiệp duyệt</button>
@@ -8008,7 +8003,7 @@ function reviewPanel() {
   const photoGroup = (type, title, subtitle) => {
     const list = P.filter(x => (x.uploaderType || (x.name === "Owner" ? "owner" : "guest")) === type);
     const pending = list.some(x => x.status === "pending");
-    const ownerUploader = type === "owner" ? `<div class="media-review-upload"><label class="btn o sm" for="owner-memory-file">Tải ảnh/video lên Album</label><input id="owner-memory-file" type="file" class="sr" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" data-act="owner-memory-file"><p id="owner-memory-upload-status" class="msg" role="status" aria-live="polite"></p></div>` : "";
+    const ownerUploader = type === "owner" ? `<div class="media-review-upload"><label class="btn o sm" for="owner-memory-file">Tải nhiều ảnh/video lên Album</label><input id="owner-memory-file" type="file" multiple class="sr" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" data-act="owner-memory-file"><p id="owner-memory-upload-status" class="msg" role="status" aria-live="polite"></p></div>` : "";
     return `<details class="media-review-group" ${pending ? "open" : ""}><summary><span class="media-review-heading"><b>${title}</b><small>${subtitle}</small></span><span class="media-review-count">${list.length} mục</span></summary>${ownerUploader}<div class="media-review-grid">${list.map(photoCard).join("") || '<p class="muted media-review-empty">Chưa có ảnh hoặc video trong khu vực này.</p>'}</div></details>`;
   };
   return `<h3 style="font-size:20px;margin-bottom:10px">Lời chúc</h3>${W.map(wishRow).join("") || '<p class="muted">Chưa có lời chúc.</p>'}
@@ -8468,39 +8463,83 @@ const ACT = {
   },
   "pg-prev": () => page(-1), "pg-next": () => page(1),
   "pic-file": async (inp) => {
-    const file = inp.files?.[0]; if (!file) return;
+    const files = Array.from(inp.files || []);
+    if (!files.length) return;
+    const MAX_FILES = 20;
+    const valid = [];
     try {
-      const mime = (file.type || "").toLowerCase().split(";")[0];
-      const isImage = /^image\/(jpeg|png|webp|gif)$/.test(mime);
-      const isVideo = ["video/mp4", "video/webm", "video/quicktime"].includes(mime);
-      if (!isImage && !isVideo) throw new Error("Chỉ nhận ảnh JPG, PNG, WebP, GIF hoặc video MP4, WebM, MOV.");
-      if (isImage && file.size > 15 * 1048576) throw new Error("Ảnh quá lớn (tối đa 15 MB).");
-      if (isVideo && file.size > 50 * 1048576) throw new Error("Video quá lớn (tối đa 50 MB).");
-      if (S.photoSrc) URL.revokeObjectURL(S.photoSrc);
-      S.photoFile = file; S.photoSrc = URL.createObjectURL(file);
-      $("#pp").innerHTML = isVideo
-        ? `<video src="${S.photoSrc}" controls playsinline muted style="display:block;max-width:100%;max-height:220px;margin:8px auto;border-radius:12px"></video><span>${esc(file.name)} · ${(file.size/1048576).toFixed(1)} MB</span>`
-        : `<img src="${S.photoSrc}" alt="Ảnh xem trước"><span>${esc(file.name)} · ${(file.size/1048576).toFixed(1)} MB</span>`;
+      if (files.length > MAX_FILES) throw new Error(`Mỗi lần chỉ chọn tối đa ${MAX_FILES} tệp.`);
+      for (const file of files) {
+        const mime = String(file.type || "").toLowerCase().split(";")[0];
+        const isImage = ["image/jpeg", "image/png", "image/webp", "image/gif"].includes(mime);
+        const isVideo = ["video/mp4", "video/webm", "video/quicktime"].includes(mime);
+        if (!isImage && !isVideo) throw new Error(`Tệp ${file.name} không đúng định dạng ảnh/video được hỗ trợ.`);
+        if (isImage && (file.size < 1 || file.size > 15 * 1048576)) throw new Error(`Ảnh ${file.name} vượt giới hạn 15 MB hoặc không hợp lệ.`);
+        if (isVideo && (file.size < 1 || file.size > 50 * 1048576)) throw new Error(`Video ${file.name} vượt giới hạn 50 MB hoặc không hợp lệ.`);
+        valid.push(file);
+      }
+      (S.photoSrcs || []).forEach(url => URL.revokeObjectURL(url));
+      S.photoFiles = valid;
+      S.photoFile = valid[0] || null; // compatibility with any legacy UI code
+      S.photoSrcs = valid.map(file => URL.createObjectURL(file));
+      S.photoSrc = S.photoSrcs[0] || "";
+      const preview = valid.map((file, index) => {
+        const url = S.photoSrcs[index];
+        const mime = String(file.type || "").toLowerCase();
+        const media = mime.startsWith("video/")
+          ? `<video src="${url}" controls playsinline muted style="width:100%;height:112px;object-fit:cover;border-radius:10px"></video>`
+          : `<img src="${url}" alt="Ảnh xem trước ${index + 1}" style="width:100%;height:112px;object-fit:cover;border-radius:10px">`;
+        return `<div style="min-width:0;text-align:left">${media}<small style="display:block;overflow-wrap:anywhere;margin-top:4px">${esc(file.name)} · ${(file.size/1048576).toFixed(1)} MB</small></div>`;
+      }).join("");
+      $("#pp").innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;margin-top:8px">${preview}</div><p class="muted" style="margin:8px 0 0">Đã chọn ${valid.length} tệp. Có thể gửi cùng lúc.</p>`;
       note("pm", "");
-    } catch (e) { S.photoFile = null; S.photoSrc = ""; inp.value = ""; note("pm", e.message, "err"); }
+    } catch (e) {
+      (S.photoSrcs || []).forEach(url => URL.revokeObjectURL(url));
+      S.photoFiles = []; S.photoFile = null; S.photoSrcs = []; S.photoSrc = "";
+      inp.value = "";
+      $("#pp").textContent = "Chưa chọn tệp nào.";
+      note("pm", e.message, "err");
+    }
   },
   "owner-memory-file": async inp => {
-    const file = inp.files?.[0]; if (!file) return;
+    const files = Array.from(inp.files || []); if (!files.length) return;
     const status = text => note("owner-memory-upload-status", text, "warn");
-    const mime = String(file.type || "").toLowerCase().split(";")[0];
-    const isImage = ["image/jpeg", "image/png", "image/webp", "image/gif"].includes(mime);
-    const isVideo = ["video/mp4", "video/webm", "video/quicktime"].includes(mime);
-    if (!isImage && !isVideo) { status("Chỉ nhận ảnh JPG, PNG, WebP, GIF hoặc video MP4, WebM, MOV."); inp.value = ""; return; }
-    if (isImage && file.size > 15 * 1048576) { status("Ảnh quá lớn (tối đa 15 MB)."); inp.value = ""; return; }
-    if (isVideo && file.size > 50 * 1048576) { status("Video quá lớn (tối đa 50 MB)."); inp.value = ""; return; }
-    inp.disabled = true; status("Đang tải lên Album…");
+    const MAX_FILES = 20;
+    const valid = [];
     try {
-      await API.uploadOwnerMemory(file);
-      await API.loadMemories(true);
-      S.albumPage = 0;
-      S.ownerNote = "Đã tải ảnh/video lên Album. Mục này đã được duyệt và hiển thị với khách mời.";
+      if (files.length > MAX_FILES) throw new Error(`Mỗi lần chỉ chọn tối đa ${MAX_FILES} tệp.`);
+      for (const file of files) {
+        const mime = String(file.type || "").toLowerCase().split(";")[0];
+        const isImage = ["image/jpeg", "image/png", "image/webp", "image/gif"].includes(mime);
+        const isVideo = ["video/mp4", "video/webm", "video/quicktime"].includes(mime);
+        if (!isImage && !isVideo) throw new Error(`Tệp ${file.name} không đúng định dạng ảnh/video được hỗ trợ.`);
+        if (isImage && (file.size < 1 || file.size > 15 * 1048576)) throw new Error(`Ảnh ${file.name} vượt giới hạn 15 MB hoặc không hợp lệ.`);
+        if (isVideo && (file.size < 1 || file.size > 50 * 1048576)) throw new Error(`Video ${file.name} vượt giới hạn 50 MB hoặc không hợp lệ.`);
+        valid.push(file);
+      }
     } catch (error) {
-      S.ownerNote = error.message === "file_size_limit" ? "Ảnh tối đa 15 MB, video tối đa 50 MB." : error.message === "unsupported_media_type" ? "Định dạng tệp chưa được hỗ trợ." : "Tải ảnh/video lên chưa thành công: " + (error.message || "Lỗi máy chủ");
+      status(error.message || "Tệp chưa hợp lệ."); inp.value = ""; return;
+    }
+    inp.disabled = true;
+    let uploaded = 0;
+    const failed = [];
+    try {
+      for (let index = 0; index < valid.length; index++) {
+        const file = valid[index];
+        status(`Đang tải ${index + 1}/${valid.length}: ${file.name}`);
+        try { await API.uploadOwnerMemory(file); uploaded++; }
+        catch (error) { failed.push({ name:file.name, message:error.message || "Lỗi máy chủ" }); }
+      }
+      if (uploaded) {
+        await API.loadMemories(true);
+        S.albumPage = 0;
+      }
+      if (failed.length) {
+        const first = failed[0];
+        S.ownerNote = `Đã đăng ${uploaded}/${valid.length} tệp. ${failed.length} tệp chưa tải được; hãy chọn lại các tệp lỗi. Lỗi đầu tiên: ${first.name} (${first.message}).`;
+      } else {
+        S.ownerNote = `Đã tải thành công ${uploaded} ảnh/video lên Album. Tất cả đã được duyệt và hiển thị với khách mời.`;
+      }
     } finally {
       inp.value = ""; inp.disabled = false;
       render();
@@ -8805,16 +8844,28 @@ document.addEventListener("submit", async e => {
   } else if (k === "photo") {
     const gst = currentGuest();
     if (!gst) return note("pm", inviteMsg(), "err");
-    if (!S.photoFile) return note("pm", "Bạn chọn ảnh hoặc video trước nhé.", "err");
-    if (!$("#pc2").checked) return note("pm", "Bạn cần đồng ý cho đăng ảnh.", "err");
-    const submitBtn = e.target.querySelector('button[type="submit"],button:not([type])'); submitBtn.disabled = true; note("pm", "Đang tải ảnh/video lên…", "warn");
+    const selectedFiles = Array.isArray(S.photoFiles) ? S.photoFiles : (S.photoFile ? [S.photoFile] : []);
+    if (!selectedFiles.length) return note("pm", "Bạn chọn ít nhất một ảnh hoặc video trước nhé.", "err");
+    if (!$("#pc2").checked) return note("pm", "Bạn cần đồng ý cho đăng các tệp đã chọn.", "err");
+    const submitBtn = e.target.querySelector('button[type="submit"],button:not([type])'); submitBtn.disabled = true;
+    let uploaded = 0; const failed = [];
     try {
-      await API.uploadMemory(S.photoFile, gst.token, true);
-      if (S.photoSrc) URL.revokeObjectURL(S.photoSrc);
-      S.photoFile = null; S.photoSrc = ""; e.target.reset(); $("#pp").textContent = "Tệp đã được gửi. Bạn có thể chọn ảnh hoặc video khác.";
-      note("pm", "Đã gửi thành công. Tệp đang chờ Owner duyệt.", "ok");
-    } catch (err) { note("pm", err.message === "file_size_limit" ? "Ảnh tối đa 15 MB, video tối đa 50 MB." : err.message === "unsupported_media_type" || err.message === "unsupported_image_type" ? "Định dạng ảnh/video chưa được hỗ trợ." : "Gửi ảnh chưa thành công. Vui lòng thử lại.", "err"); }
-    finally { submitBtn.disabled = false; }
+      for (let index = 0; index < selectedFiles.length; index++) {
+        const file = selectedFiles[index];
+        note("pm", `Đang gửi ${index + 1}/${selectedFiles.length}: ${file.name}`, "warn");
+        try { await API.uploadMemory(file, gst.token, true); uploaded++; }
+        catch (err) { failed.push({ name:file.name, message:err.message || "Lỗi máy chủ" }); }
+      }
+      (S.photoSrcs || []).forEach(url => URL.revokeObjectURL(url));
+      S.photoFiles = []; S.photoFile = null; S.photoSrcs = []; S.photoSrc = "";
+      e.target.reset(); $("#pp").textContent = "Tệp đã được gửi. Bạn có thể chọn thêm ảnh hoặc video khác.";
+      if (failed.length) {
+        const failedNames = failed.slice(0,3).map(item => item.name).join(", ");
+        note("pm", `Đã gửi ${uploaded}/${selectedFiles.length} tệp. ${failed.length} tệp chưa gửi được: ${failedNames}${failed.length>3?", …":""}. Hãy chọn lại các tệp lỗi để gửi tiếp.`, "warn");
+      } else {
+        note("pm", `Đã gửi thành công ${uploaded} tệp. Tất cả đang chờ Owner duyệt.`, "ok");
+      }
+    } finally { submitBtn.disabled = false; }
   } else if (k === "owner-login") {
     const email = $("#owner-email").value.trim(), password = $("#owner-password").value;
     const btn = e.target.querySelector("button"); btn.disabled = true; note("owner-login-msg", "Đang xác thực tài khoản…", "warn");
