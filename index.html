@@ -4294,7 +4294,7 @@ body{
   z-index:0;
   pointer-events:none;
   background-color:#fde8ef;
-  background-image:url("./assets/media/inline-1ea6b5149bea2a5f.webp");
+  background-image:url("./inline-1ea6b5149bea2a5f.webp");
   background-size:cover;
   background-position:center top;
   background-repeat:no-repeat;
@@ -6879,7 +6879,7 @@ body.is-data-loading::after{content:"Đang chuẩn bị thiệp…";position:fix
   </defs>
 </svg>
 <audio id="graduationMusic" preload="metadata" playsinline>
-  <source src="./assets/media/graduation-music-9c4cdef73f7d2efe.mp3" type="audio/mpeg">
+  <source src="./graduation-music-9c4cdef73f7d2efe.mp3" type="audio/mpeg">
 </audio>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
 
@@ -7007,11 +7007,11 @@ const DEFAULT_DATA = {
   coverCaps: { p0: "", p1: "Thanh xuân ♡", p2: "Memories" },
   guests: []  // Khách thật được tải từ Supabase
 };
-const COVER_PERSON_SOURCE = "./assets/media/inline-f4e2e724a6f07cca.webp";
-const COVER_BASE_ART = "./assets/media/inline-709a5e7fb48287be.webp";
-const COVER_FLAP_ART = "./assets/media/inline-f0c29b237da204d1.webp";
-const FAIRY_INTRO_ART = "./assets/media/inline-2827eae7a9b6212b.webp";
-const LEGACY_ENVELOPE_ART = "./assets/media/inline-2b8ec0c7e126362c.webp";
+const COVER_PERSON_SOURCE = "./inline-f4e2e724a6f07cca.webp";
+const COVER_BASE_ART = "./inline-709a5e7fb48287be.webp";
+const COVER_FLAP_ART = "./inline-f0c29b237da204d1.webp";
+const FAIRY_INTRO_ART = "./inline-2827eae7a9b6212b.webp";
+const LEGACY_ENVELOPE_ART = "./inline-2b8ec0c7e126362c.webp";
 const KEY = "graduate.draft.v1";
 
 /* =====================================================================
@@ -7537,7 +7537,7 @@ function guestHTML() {
     <div class="curtain-wait-ui" id="curtainWaitUi">
       <div class="curtain-wait-halo" aria-hidden="true"></div>
       <div class="curtain-wait-stage">
-        <img class="curtain-wait-person" src="./assets/media/inline-8d33324f88c0c2bf.webp" alt="Ảnh nhân vật tốt nghiệp" draggable="false">
+        <img class="curtain-wait-person" src="./inline-8d33324f88c0c2bf.webp" alt="Ảnh nhân vật tốt nghiệp" draggable="false">
         <div class="curtain-wait-card">
         <p class="curtain-wait-jp">卒業おめでとう</p>
         <p class="curtain-wait-kicker">Graduation Invitation</p>
@@ -7573,15 +7573,15 @@ function guestHTML() {
   </button>
   <article class="inv">
     <header class="hero">
-      <img class="hero-cat" src="./assets/media/inline-8b58008a68116130.webp" alt=""><img class="hero-character" src="./assets/media/inline-977d4c2eff5e9821.webp" alt="" aria-hidden="true">
+      <img class="hero-cat" src="./inline-8b58008a68116130.webp" alt=""><img class="hero-character" src="./inline-977d4c2eff5e9821.webp" alt="" aria-hidden="true">
       <p class="disp" style="font-size:18px">LỄ TỐT NGHIỆP ${esc(D.year)}</p>
       <h1 style="font-size:42px;white-space:pre-line">${esc(D.name)}</h1>
-      <img class="hero-side-sticker" src="./assets/media/inline-2fd58a1e0d03814b.webp" alt="" aria-hidden="true" draggable="false">
-      <img class="hero-left-lantern" src="./assets/media/inline-924cc3c1a2d9a2f7.webp" alt="" aria-hidden="true" draggable="false">
+      <img class="hero-side-sticker" src="./inline-2fd58a1e0d03814b.webp" alt="" aria-hidden="true" draggable="false">
+      <img class="hero-left-lantern" src="./inline-924cc3c1a2d9a2f7.webp" alt="" aria-hidden="true" draggable="false">
       <figure class="polaroid" style="margin-bottom:0">
         <div class="hero-photo-ornate">
           <div class="hero-photo-window">${img(heroImageSrc, "ph", "Ảnh của bạn", photoPositionFor(heroImageKey), photoScaleFor(heroImageKey)).replace('loading="lazy"', 'loading="eager" fetchpriority="high"')}</div>
-          <img class="hero-photo-frame" src="./assets/media/inline-fdfadf392dae4829.webp" alt="" aria-hidden="true" draggable="false">
+          <img class="hero-photo-frame" src="./inline-fdfadf392dae4829.webp" alt="" aria-hidden="true" draggable="false">
           <div class="hero-lyric-overlay" id="heroLyricOverlay" aria-live="polite" aria-atomic="true"><span class="hero-lyric-ja" id="heroLyricJa"></span><span class="hero-lyric-vi" id="heroLyricVi"></span></div>
         </div>
         <figcaption class="hand hero-quote">${esc(D.quote)} ♡</figcaption></figure>
@@ -7631,19 +7631,19 @@ function guestHTML() {
     <section id="info" class="reveal-sec" aria-labelledby="h-info">
       <h2 id="h-info">Thông tin buổi lễ</h2>
       <div class="info-cat-stage" aria-hidden="true">
-        <img class="info-cat-in-frame" src="./assets/media/inline-2fc871c198ba07c4.webp" alt="" aria-hidden="true">
+        <img class="info-cat-in-frame" src="./inline-2fc871c198ba07c4.webp" alt="" aria-hidden="true">
       </div>
       <p class="muted">${days > 0 ? `Còn ${days} ngày nữa` : days === 0 ? "Hôm nay là ngày vui!" : "Buổi lễ đã diễn ra"}</p>
       <div class="info-visual-showcase info-trio-layout">
         <div class="info-left-sleepy-col" aria-hidden="true">
-          <img class="info-title-sleepy-cat" src="./assets/media/inline-1f9d4bfe90a33f57.webp" alt="" aria-hidden="true">
-          <div class="info-left-photo-wrap"><img class="info-left-photo" src="./assets/media/inline-c4bd806102dc04f9.webp" alt="Ảnh tốt nghiệp"></div>
+          <img class="info-title-sleepy-cat" src="./inline-1f9d4bfe90a33f57.webp" alt="" aria-hidden="true">
+          <div class="info-left-photo-wrap"><img class="info-left-photo" src="./inline-c4bd806102dc04f9.webp" alt="Ảnh tốt nghiệp"></div>
         </div>
         <div class="info-photo-frame">
-          <img class="info-portrait" src="./assets/media/inline-bc1c3c2e22a79e37.webp" alt="Ảnh chân dung đã tách nền">
+          <img class="info-portrait" src="./inline-bc1c3c2e22a79e37.webp" alt="Ảnh chân dung đã tách nền">
         </div>
         <div class="info-right-navy-col" aria-hidden="true">
-          <img class="info-navy-cats" src="./assets/media/inline-9fd69de7c394fb22.webp" alt="" aria-hidden="true">
+          <img class="info-navy-cats" src="./inline-9fd69de7c394fb22.webp" alt="" aria-hidden="true">
         </div>
       </div>
       <div class="cd scrapbook-frame scrapbook-oval" id="cd" data-t="${d.getTime()}">
@@ -7693,7 +7693,7 @@ function guestHTML() {
         </div>
       </div>` : ""}
       <div class="schedule-area">
-        <img class="schedule-cat-string" src="./assets/media/inline-814d99686e4f378c.webp" alt="" aria-hidden="true" draggable="false">
+        <img class="schedule-cat-string" src="./inline-814d99686e4f378c.webp" alt="" aria-hidden="true" draggable="false">
         <h3 style="font-size:22px;margin:26px 0 12px">Lịch trình ngày lễ</h3>
         <ol style="list-style:none;margin:0;padding:0">${D.schedule.map(s => `<li class="st"><em>${esc(s.t)}</em><span>${esc(s.a)}</span></li>`).join("")}</ol>
       </div>
@@ -7702,7 +7702,7 @@ function guestHTML() {
     <section id="contact-me" class="fairy-guide-sec reveal-sec" aria-labelledby="h-contact">
       <h2 id="h-contact" class="fairy-sec-title">Contact Me</h2>
       <div class="scallop-card contact-scrapbook-card">
-        <img class="contact-frame-art" src="./assets/media/inline-fc4aba881aab9291.webp" alt="" aria-hidden="true" draggable="false">
+        <img class="contact-frame-art" src="./inline-fc4aba881aab9291.webp" alt="" aria-hidden="true" draggable="false">
         <div class="contact-card-inner">
           <div class="contact-row">
             <span class="contact-phone-icon" aria-hidden="true">
@@ -7730,7 +7730,7 @@ function guestHTML() {
         <figure class="location-map-figure" style="width:100%;max-width:920px;margin:22px auto 4px;padding:0;text-align:center">
           <img
             class="location-map-image"
-            src="./assets/media/inline-ee287142d2877091.webp"
+            src="./inline-ee287142d2877091.webp"
             alt="Sơ đồ chỉ đường trong khuôn viên trường, gồm cổng vào, các tòa nhà và lối gửi xe"
             loading="lazy"
             decoding="async"
@@ -7758,7 +7758,7 @@ function guestHTML() {
 
     <section id="mem" aria-labelledby="h-mem">
       <div class="mem-scene-banner" aria-hidden="true">
-        <img src="./assets/media/inline-8005d6e9da746b4a.webp" alt="">
+        <img src="./inline-8005d6e9da746b4a.webp" alt="">
       </div>
       <h2 id="h-mem">Kỷ niệm</h2>
       <p class="muted">${g.length ? "Bấm vào một ảnh nhỏ để mở trình xem ảnh" : "Chưa có ảnh nào được đăng. Những ảnh kỷ niệm sẽ xuất hiện tại đây."}</p>
@@ -7784,8 +7784,8 @@ function guestHTML() {
 
     <section id="book" aria-labelledby="h-book">
       <div class="guestbook-heading-art" aria-hidden="true">
-        <img class="guestbook-sleeping-cat" src="./assets/media/inline-eb9afce7c63207a3.webp" alt="" aria-hidden="true">
-        <img class="guestbook-reading-cat" src="./assets/media/inline-13f91e2e999b36b4.webp" alt="">
+        <img class="guestbook-sleeping-cat" src="./inline-eb9afce7c63207a3.webp" alt="" aria-hidden="true">
+        <img class="guestbook-reading-cat" src="./inline-13f91e2e999b36b4.webp" alt="">
       </div>
       <h2 id="h-book">Sổ lưu bút</h2>
       <p class="muted">Gửi một lời chúc hoặc vài dòng kỷ niệm để cùng lưu giữ ngày đặc biệt này nhé.</p>
@@ -7827,7 +7827,7 @@ function bookHTML() {
       <div class="field"><label for="gm">Viết bình luận của cậu</label><textarea id="gm" maxlength="500" placeholder="Một lời chúc nhỏ, một kỷ niệm đáng nhớ..."></textarea></div>
       <div class="guestbook-compose-foot"><span class="muted" id="gc">0/500</span><button class="btn sm" type="submit">Gửi lời nhắn</button></div>
       <p class="msg" id="gt" role="status"></p>
-      <div class="guestbook-note">Lời nhắn sẽ hiển thị sau khi chủ thiệp duyệt.</div><div class="guestbook-note-art" aria-hidden="true"><img src="./assets/media/inline-098a7f1f961b409c.webp" alt="Thỏ ngồi xích đu"><img src="./assets/media/inline-1793dff167385cf3.webp" alt="Hai thỏ đứng cạnh nhau"><img src="./assets/media/inline-f4c1eb9fed5b640d.webp" alt="Thỏ ngồi trên phao đá"></div>
+      <div class="guestbook-note">Lời nhắn sẽ hiển thị sau khi chủ thiệp duyệt.</div><div class="guestbook-note-art" aria-hidden="true"><img src="./inline-098a7f1f961b409c.webp" alt="Thỏ ngồi xích đu"><img src="./inline-1793dff167385cf3.webp" alt="Hai thỏ đứng cạnh nhau"><img src="./inline-f4c1eb9fed5b640d.webp" alt="Thỏ ngồi trên phao đá"></div>
     </form>
   </div>`;
 }
