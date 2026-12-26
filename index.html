@@ -7031,6 +7031,9 @@ const API = {
   publications: [],
   allPublications: [],
   selectedPublicationId: null,
+  scheduleSourcePublicationId: null,
+  editingPublicationId: null,
+  editingPublicationNumber: null,
   showArchivedPublications: false,
   inbox: { rsvp: [], wishes: [], photos: [] },
   cleanup: { trash: [], loading: false, loaded: false },
@@ -7192,6 +7195,9 @@ const API = {
     const active = this.allPublications.find(x => x.is_active && !x.archived_at && !x.deleted_at);
     if (!this.selectedPublicationId || !this.allPublications.some(x => x.id === this.selectedPublicationId && x.is_active && !x.archived_at && !x.deleted_at)) {
       this.selectedPublicationId = active?.id || null;
+    }
+    if (!this.scheduleSourcePublicationId || !this.allPublications.some(x => x.id === this.scheduleSourcePublicationId)) {
+      this.scheduleSourcePublicationId = active?.id || null;
     }
     return this.publications;
   },
@@ -7914,6 +7920,18 @@ function ownerHTML() {
       <p class="muted" style="margin:6px 0 0">Ví dụ: Áo dài hoặc tông hồng nhạt. Nội dung sẽ hiển thị trên thiệp sau khi Owner xuất bản phiên bản mới.</p>
       <p class="muted" style="margin:6px 0 0">Thông tin ngày, giờ và địa điểm sẽ được cập nhật khi xuất bản thiệp.</p>
       <div class="divider" style="margin:18px 0 14px"></div>
+      ${API.editingPublicationId ? `<div class="notice" style="margin-bottom:12px">Đang chỉnh sửa lịch trình riêng của Phiên bản ${esc(String(API.editingPublicationNumber ?? ""))}. Các phiên bản khác không bị thay đổi.</div>` : `<div class="field">
+        <label for="schedule-source">Nạp lịch trình từ phiên bản đã xuất bản</label>
+        <select id="schedule-source" data-act="schedule-source-select">
+          <option value="">Chọn phiên bản…</option>
+          ${API.allPublications.map(p => {
+            const n = p.display_version_number ?? p.invitation_versions?.version_number ?? "?";
+            const state = p.is_active && !p.archived_at ? " · Đang hoạt động" : p.archived_at ? " · Đã lưu trữ" : " · Đã thu hồi";
+            return `<option value="${esc(p.id)}" ${p.id === API.scheduleSourcePublicationId ? "selected" : ""}>Phiên bản ${n}${state}</option>`;
+          }).join("")}
+        </select>
+        <p class="muted" style="margin:6px 0 0">Chọn một bản để nạp riêng lịch trình của bản đó vào bản nháp hiện tại. Thao tác này thay lịch đang sửa nhưng không sửa phiên bản đã xuất bản.</p>
+      </div>`}
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
         <h3 style="font-size:19px;margin:0">Chỉnh sửa lịch trình ngày lễ</h3>
         <button type="button" class="btn o sm" data-act="sched-add">+ Thêm hoạt động</button>
@@ -7952,8 +7970,8 @@ function guestsPanel() {
   };
   return `${location.protocol === "file:" ? '<div class="notice">Bạn đang mở file trên máy nên link chỉ dùng được trên máy này. Hãy đưa trang lên host rồi mở từ địa chỉ thật để tạo link chia sẻ.</div>' : ""}
   <h3 style="font-size:19px;margin:0 0 8px">Các phiên bản đã xuất bản</h3><button class="btn o sm" data-act="publication-toggle-archive">${API.showArchivedPublications ? "Ẩn phiên bản lưu trữ" : "Hiện cả phiên bản lưu trữ"}</button>
-  ${API.publications.length ? API.publications.map(p => `<div class="item" style="margin-bottom:9px"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>${esc(versionLabel(p))}</b><span class="muted">${new Date(p.created_at).toLocaleString("vi-VN")}</span></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${p.is_active && !p.archived_at ? `<button class="btn o sm" data-act="publication-revoke" data-id="${p.id}">Thu hồi toàn bộ link phiên bản này</button>` : ""}${!p.archived_at ? `<button class="btn o sm" data-act="publication-archive" data-id="${p.id}">Lưu trữ khỏi danh sách</button>` : `<button class="btn o sm" data-act="publication-restore" data-id="${p.id}">Khôi phục</button>`}</div></div>`).join("") : '<p class="muted">Chưa có phiên bản nào. Hãy chỉnh sửa nội dung rồi bấm Xuất bản trước khi tạo link khách mời.</p>'}
-  <p class="muted">Mỗi lần Xuất bản tạo một phiên bản độc lập. Link của phiên bản cũ tiếp tục hiển thị đúng nội dung cũ cho đến khi bạn thu hồi phiên bản đó. Lưu trữ chỉ ẩn khỏi danh sách, không xóa Album hoặc Sổ lưu bút.</p>
+  ${API.publications.length ? API.publications.map(p => `<div class="item" style="margin-bottom:9px"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>${esc(versionLabel(p))}</b><span class="muted">${new Date(p.created_at).toLocaleString("vi-VN")}</span></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn sm" data-act="publication-edit" data-id="${p.id}" ${API.editingPublicationId===p.id ? "disabled" : ""}>${API.editingPublicationId===p.id ? "Đang chỉnh sửa" : "Chỉnh sửa phiên bản này"}</button>${p.is_active && !p.archived_at ? `<button class="btn o sm" data-act="publication-revoke" data-id="${p.id}">Thu hồi toàn bộ link phiên bản này</button>` : ""}${!p.archived_at ? `<button class="btn o sm" data-act="publication-archive" data-id="${p.id}">Lưu trữ khỏi danh sách</button>` : `<button class="btn o sm" data-act="publication-restore" data-id="${p.id}">Khôi phục</button>`}</div></div>`).join("") : '<p class="muted">Chưa có phiên bản nào. Hãy chỉnh sửa nội dung rồi bấm Xuất bản trước khi tạo link khách mời.</p>'}
+  <p class="muted">Mỗi phiên bản có nội dung và lịch trình riêng. Chọn “Chỉnh sửa phiên bản này” để sửa đúng bản đó. Khi lưu, các link khách thuộc phiên bản được chọn sẽ hiển thị nội dung mới; những phiên bản khác không thay đổi. Lưu trữ chỉ ẩn khỏi danh sách, không xóa Album hoặc Sổ lưu bút.</p>
   <div class="divider"></div>
   <h3 style="font-size:19px;margin:0 0 8px">Tạo link khách mời</h3>
   <div class="field"><label for="pubselect">Chọn phiên bản để gắn link mới</label><select id="pubselect" data-act="publication-select">${active.map(p => `<option value="${p.id}" ${p.id === API.selectedPublicationId ? "selected" : ""}>Phiên bản ${p.display_version_number ?? p.invitation_versions?.version_number ?? "?"} · ${new Date(p.created_at).toLocaleDateString("vi-VN")}</option>`).join("")}</select></div>
@@ -8031,8 +8049,10 @@ async function waitForCriticalInvitationImages() {
 
 function renderBar() {
   $("#bar").hidden = GUEST_ONLY; if (GUEST_ONLY) return;   // khách mở link riêng không thấy thanh chủ thiệp
+  const editingPublication = API.editingPublicationId ? API.allPublications.find(p => p.id === API.editingPublicationId) : null;
+  const editingNumber = API.editingPublicationNumber ?? editingPublication?.display_version_number ?? editingPublication?.invitation_versions?.version_number ?? "?";
   $("#bar").innerHTML = `<div class="seg"><button data-act="mode" data-m="view" aria-pressed="${S.mode === "view"}">Xem trước thiệp</button><button data-act="mode" data-m="edit" aria-pressed="${S.mode === "edit"}">Chỉnh sửa</button></div>
-  ${S.mode === "edit" ? `<span class="chip">Bản nháp</span><span class="chip demo">Chưa xuất bản</span><span class="muted" id="save" role="status" data-s="saved">Chưa có thay đổi</span><button class="btn sm" data-act="publish">Xuất bản</button>` : `<span class="muted">Khu vực quản lý thiệp</span>`}`;
+  ${S.mode === "edit" ? `${API.editingPublicationId ? `<span class="chip">Đang sửa Phiên bản ${esc(String(editingNumber))}</span><span class="chip demo">Lưu vào phiên bản này</span>` : `<span class="chip">Bản nháp</span><span class="chip demo">Phiên bản mới</span>`}<span class="muted" id="save" role="status" data-s="saved">Chưa có thay đổi</span><button class="btn sm" data-act="publish">${API.editingPublicationId ? "Lưu thay đổi phiên bản" : "Xuất bản phiên bản mới"}</button>` : `<span class="muted">Khu vực quản lý thiệp</span>`}`;
 }
 let cdTimer = null;
 function startCountdown() {
@@ -8341,6 +8361,55 @@ const ACT = {
   "pic-prev": () => pic(-1), "pic-next": () => pic(1), "pic-go": b => { if (!swiped) go(+b.dataset.i); },
   "prev-guest": sel => { S.prevIdx = +sel.value; S.rsvp = ""; render(); },
   "publication-select": sel => { API.selectedPublicationId = sel.value || null; render(); },
+  "schedule-source-select": async sel => {
+    const publicationId = sel.value || null;
+    if (!publicationId) { render(); return; }
+    const source = API.allPublications.find(p => p.id === publicationId);
+    const version = source?.display_version_number ?? source?.invitation_versions?.version_number ?? "?";
+    if (!confirm(`Nạp lịch trình từ Phiên bản ${version}? Lịch trình đang chỉnh sửa trong bản nháp sẽ được thay thế. Phiên bản đã xuất bản không bị thay đổi.`)) { render(); return; }
+    sel.disabled = true;
+    try {
+      const result = await API.ownerRequest("publication-manage", { invitationId: API.invitationId, action: "get_schedule", publicationId });
+      D.schedule = Array.isArray(result.schedule) ? result.schedule.slice(0,30).map(item => ({ t:String(item?.t || ""), a:String(item?.a || "") })) : [];
+      API.scheduleSourcePublicationId = publicationId;
+      touch();
+      S.ownerNote = `Đã nạp lịch trình của Phiên bản ${result.versionNumber ?? version} vào bản nháp. Khi xuất bản, hệ thống tạo phiên bản mới; lịch trình của các link cũ được giữ nguyên.`;
+    } catch (error) {
+      S.ownerNote = "Chưa nạp được lịch trình của phiên bản này: " + (error.message || "Lỗi máy chủ");
+    }
+    render();
+  },
+  "publication-edit": async b => {
+    const publicationId = b.dataset.id;
+    const publication = API.allPublications.find(p => p.id === publicationId);
+    if (!publicationId || !publication) return;
+    const versionNumber = publication.display_version_number ?? publication.invitation_versions?.version_number ?? "?";
+    if (!confirm(`Nạp toàn bộ nội dung của Phiên bản ${versionNumber} vào trình chỉnh sửa? Bản nháp đang có trên trình duyệt sẽ được thay thế. Chưa có nội dung xuất bản nào bị thay đổi.`)) return;
+    b.disabled = true;
+    S.ownerNote = `Đang tải nội dung Phiên bản ${versionNumber}…`;
+    render();
+    try {
+      const result = await API.ownerRequest("publication-manage", { invitationId: API.invitationId, action: "get_version", publicationId });
+      const content = result.content && typeof result.content === "object" && !Array.isArray(result.content) ? result.content : {};
+      const stringKeys = ["sender","name","year","date","time","venue","address","message","memoryNote","quote","dress","hero","heroMemoryId","heroPosition","photoFreshman","photoFreshmanMemoryId","photoFreshmanPosition","photoCurrent","photoCurrentMemoryId","photoCurrentPosition","memoryFeaturePhotoId","memoryFeaturePosition"];
+      stringKeys.forEach(key => { D[key] = typeof content[key] === "string" ? content[key] : (key.endsWith("Position") ? "50% 50%" : ""); });
+      ["heroScale","photoFreshmanScale","photoCurrentScale","memoryFeatureScale"].forEach(key => { D[key] = Number.isFinite(Number(content[key])) ? Number(content[key]) : 1; });
+      D.schedule = Array.isArray(content.schedule) ? content.schedule.slice(0,30).map(item => ({ t:String(item?.t || ""), a:String(item?.a || "") })) : [];
+      if (!D.photoCurrent && D.hero && !D.heroMemoryId) D.photoCurrent = D.hero;
+      if (!D.hero && !D.heroMemoryId) D.hero = D.photoCurrent || "";
+      API.editingPublicationId = publicationId;
+      API.editingPublicationNumber = result.versionNumber ?? versionNumber;
+      API.selectedPublicationId = publicationId;
+      API.scheduleSourcePublicationId = publicationId;
+      S.mode = "edit";
+      S.tab = "content";
+      touch();
+      S.ownerNote = `Đang chỉnh sửa Phiên bản ${API.editingPublicationNumber}. Khi lưu, chỉ phiên bản này được cập nhật; các phiên bản khác giữ nguyên.`;
+    } catch (error) {
+      S.ownerNote = "Chưa tải được nội dung phiên bản: " + (error.message || "Lỗi máy chủ");
+    }
+    render();
+  },
   "publication-toggle-archive": async () => { API.showArchivedPublications = !API.showArchivedPublications; await API.loadPublications(API.showArchivedPublications); render(); },
   "publication-revoke": async b => {
     if (!confirm("Thu hồi phiên bản này? Tất cả link khách thuộc phiên bản sẽ không còn mở được. Album và Sổ lưu bút vẫn được giữ.")) return;
@@ -8589,7 +8658,9 @@ const ACT = {
   "slot-del": b => { D.coverSlots[+b.dataset.idx] = ""; touch(); render(); },
   publish: async () => {
     if (!API.ownerReady) { S.ownerNote = "Chưa kết nối được Owner với Supabase. Kiểm tra trạng thái kết nối ở đầu khu vực chỉnh sửa."; render(); return; }
-    S.ownerNote = "Đang tạo phiên bản xuất bản trên Supabase…"; render();
+    const editingPublicationId = API.editingPublicationId;
+    if (editingPublicationId && !confirm(`Lưu thay đổi vào Phiên bản ${API.editingPublicationNumber ?? "đã chọn"}? Tất cả link khách đang gắn với phiên bản này sẽ hiển thị nội dung mới. Các phiên bản khác không thay đổi. Link đã thu hồi sẽ không tự hoạt động trở lại.`)) return;
+    S.ownerNote = editingPublicationId ? "Đang lưu nội dung phiên bản trên Supabase…" : "Đang tạo phiên bản xuất bản trên Supabase…"; render();
     try {
       const content = {
         sender:D.sender, name:D.name, year:D.year, date:D.date, time:D.time, venue:D.venue, address:D.address, message:D.message, memoryNote:D.memoryNote || "", quote:D.quote, dress:D.dress || "",
@@ -8599,9 +8670,21 @@ const ACT = {
         photoCurrent:D.photoCurrent || "", photoCurrentMemoryId:D.photoCurrentMemoryId || "", photoCurrentPosition:D.photoCurrentPosition || "50% 50%", photoCurrentScale:photoScaleFor("photoCurrent"),
         memoryFeaturePhotoId:D.memoryFeaturePhotoId || "", memoryFeaturePosition:D.memoryFeaturePosition || "50% 50%", memoryFeatureScale:photoScaleFor("memoryFeature")
       };
-      const result = await API.ownerRequest("publish-invitation", { invitationId:API.invitationId, eventDate:D.date, content });
-      await API.loadPublications(API.showArchivedPublications); API.selectedPublicationId = result.publicationId || API.selectedPublicationId; S.ownerNote = "Đã xuất bản phiên bản " + result.version + " và tạo nhóm link riêng. Các link cũ vẫn giữ snapshot cũ. Hãy tạo link mới trong mục Khách mời cho phiên bản này; cập nhật file HTML lên GitHub Pages nếu có thay đổi giao diện.";
-    } catch (error) { S.ownerNote = "Xuất bản chưa thành công: " + (error.message || "Lỗi máy chủ"); }
+      if (editingPublicationId) {
+        const result = await API.ownerRequest("publication-manage", { invitationId:API.invitationId, action:"update_version", publicationId:editingPublicationId, content });
+        const editedNumber = result.versionNumber ?? API.editingPublicationNumber ?? "?";
+        API.editingPublicationId = null;
+        API.editingPublicationNumber = null;
+        await API.loadPublications(API.showArchivedPublications);
+        API.selectedPublicationId = editingPublicationId;
+        API.scheduleSourcePublicationId = editingPublicationId;
+        touch();
+        S.ownerNote = `Đã lưu thay đổi cho Phiên bản ${editedNumber}. Các link khách thuộc phiên bản này dùng nội dung mới; phiên bản khác không bị ảnh hưởng.`;
+      } else {
+        const result = await API.ownerRequest("publish-invitation", { invitationId:API.invitationId, eventDate:D.date, content });
+        await API.loadPublications(API.showArchivedPublications); API.selectedPublicationId = result.publicationId || API.selectedPublicationId; API.scheduleSourcePublicationId = result.publicationId || API.scheduleSourcePublicationId; S.ownerNote = "Đã xuất bản phiên bản " + result.version + " và tạo nhóm link riêng. Các link cũ vẫn giữ snapshot cũ. Hãy tạo link mới trong mục Khách mời cho phiên bản này; cập nhật file HTML lên GitHub Pages nếu có thay đổi giao diện.";
+      }
+    } catch (error) { S.ownerNote = (editingPublicationId ? "Lưu phiên bản chưa thành công: " : "Xuất bản chưa thành công: ") + (error.message || "Lỗi máy chủ"); }
     render();
   }
 };
