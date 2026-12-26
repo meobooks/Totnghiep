@@ -107,7 +107,7 @@ label{display:block;font-weight:700;font-size:14px;margin:0 0 4px}
 /* Nhân vật trang trí RSVP: đứng cạnh và chạm nhẹ lên hàng lựa chọn đầu tiên */
 #rsvp{position:relative;isolation:isolate}
 #rsvp>h2{position:relative;z-index:2}
-#rsvp>form{position:relative;z-index:1}}}
+#rsvp>form{position:relative;z-index:1}
 
 .field{text-align:left;margin-bottom:12px}
 #bar[hidden]{display:none}
@@ -1964,14 +1964,6 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 #info .info-portrait{display:block;width:100%;height:100%;max-height:252px;object-fit:contain;object-position:center bottom;}
 @media(max-width:380px){#info .info-visual-grid{grid-template-columns:minmax(0,.9fr) minmax(0,1fr) minmax(0,.9fr);gap:5px}#info .info-time-frame{min-height:138px;border-width:3px}#info .info-photo-frame{height:235px;min-height:235px;border-width:3px}#info .info-portrait{max-height:229px}#info .info-time-copy .muted{font-size:11px}#info .info-time-copy strong{font-size:18px}#info .info-cat-in-frame{width:66px;height:66px}#info .info-date-col .disp{font-size:18px!important}}
 
-
-.schedule-edit-row .field input { min-width:0; }
-@media (max-width:520px) {
-  .schedule-edit-row { grid-template-columns: minmax(82px,.72fr) minmax(0,1.5fr) auto !important; gap:6px !important; }
-  .schedule-edit-row .field label { font-size:12px; }
-  .schedule-edit-row .field input { padding:10px 8px; font-size:14px; }
-  .schedule-edit-row > button { padding:9px 10px; min-width:0; }
-}
 </style>
 
 <style id="graduate-consolidated-and-upgrade">
@@ -6675,6 +6667,8 @@ body.is-data-loading::after{content:"Đang chuẩn bị thiệp…";position:fix
 #mem .media-video-thumb video{display:block;width:100%;height:100%;object-fit:cover;}
 #mem .media-video-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:rgba(255,250,252,.9);color:var(--rose);font-size:16px;padding-left:2px;box-shadow:0 2px 12px #0003;pointer-events:none;}
 #mem .media-video-label{position:absolute;left:7px;bottom:7px;padding:2px 7px;border-radius:20px;background:rgba(40,24,31,.75);color:#fff;font:700 10px var(--font-ui);letter-spacing:.06em;pointer-events:none;}
+#mem .album-select-check{position:absolute;top:7px;right:7px;z-index:2;width:auto;margin:0;background:rgba(255,255,255,.94);padding:5px 7px;border-radius:9px;box-shadow:0 2px 8px #0002;}
+#mem .album-select-check input{width:18px;height:18px;margin:0;accent-color:var(--rose);}
 #mem .album-pagination{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:7px;margin:12px auto 8px;max-width:1040px;}
 #mem .album-page-btn{min-width:36px;height:36px;padding:0 9px;border:1.5px solid rgba(153,73,95,.35);border-radius:11px;background:rgba(255,255,255,.8);color:var(--rose);font:700 14px var(--font-ui);}
 #mem .album-page-btn.active{background:var(--rose);border-color:var(--rose);color:#fff;box-shadow:0 3px 10px rgba(153,73,95,.18);}
@@ -6825,6 +6819,34 @@ body.is-data-loading::after{content:"Đang chuẩn bị thiệp…";position:fix
 }
 </style>
 
+
+<style id="graduate-photo-review-groups-v1">
+.own .media-review-group{margin:12px 0;border:1px solid rgba(226,164,182,.78);border-radius:18px;background:linear-gradient(145deg,#fffdfb,#fff5f7);overflow:hidden}
+.own .media-review-group>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;cursor:pointer;list-style:none;color:#68384a}
+.own .media-review-group>summary::-webkit-details-marker{display:none}
+.own .media-review-group>summary:after{content:"⌄";font-size:19px;color:#9a526b;transition:transform .2s ease}
+.own .media-review-group[open]>summary{border-bottom:1px solid rgba(226,164,182,.48);background:rgba(255,239,244,.58)}
+.own .media-review-group[open]>summary:after{transform:rotate(180deg)}
+.own .media-review-heading{display:flex;flex-direction:column;gap:3px;min-width:0}
+.own .media-review-heading b{font-size:16px;color:#583343}
+.own .media-review-heading small{font-size:12px;color:#966a79;font-weight:400}
+.own .media-review-count{margin-left:auto;white-space:nowrap;border-radius:999px;padding:5px 10px;background:#f8e5eb;color:#90465f;font-size:12px;font-weight:700}
+.own .media-review-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:10px;padding:12px}
+.own .media-review-card{display:grid;grid-template-columns:112px minmax(0,1fr);gap:11px;align-items:center;min-width:0;padding:9px;border:1px solid rgba(235,194,206,.85);border-radius:14px;background:rgba(255,255,255,.88)}
+.own .media-review-visual{width:112px;height:112px;overflow:hidden;border-radius:10px;background:#f8eaf0}
+.own .media-review-preview{display:block;width:100%;height:100%;object-fit:cover}
+.own .media-review-info{min-width:0}
+.own .media-review-person{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.own .media-review-person>b{font-size:14px;color:#553343}
+.own .media-review-info>p{margin:5px 0 8px;font-size:11px;line-height:1.45;overflow-wrap:anywhere}
+.own .media-review-actions{display:flex;gap:6px;flex-wrap:wrap}
+.own .media-review-actions .btn{margin:0}
+.own .media-review-upload{padding:12px 12px 0}
+.own .media-review-upload .msg{margin:5px 0 0}
+.own .media-review-empty{grid-column:1/-1;margin:4px 2px;padding:8px}
+@media(max-width:520px){.own .media-review-grid{grid-template-columns:1fr;gap:8px;padding:9px}.own .media-review-card{grid-template-columns:92px minmax(0,1fr);gap:9px;padding:8px}.own .media-review-visual{width:92px;height:96px}.own .media-review-heading b{font-size:14px}.own .media-review-heading small{font-size:11px}.own .media-review-person>b{font-size:13px}}
+</style>
+
 </head>
 <body>
 <div class="fairy-garden-bg" aria-hidden="true"></div>
@@ -6962,7 +6984,6 @@ const DEFAULT_DATA = {
   sender: "Đặng Thị Ngân", name: "ĐẶNG THỊ NGÂN", year: "2027",
   quote: "the best is yet to come",
   message: "Cảm ơn bạn đã là một phần thanh xuân của mình.",
-  memoryNote: "Cảm ơn bạn đã cùng mình lưu giữ những khoảnh khắc thật đẹp của thanh xuân.",
   hero: "", photoFreshman: "", photoCurrent: "", dateImg: "",
   heroMemoryId: "", heroPosition: "50% 50%", heroScale: 1,
   photoFreshmanMemoryId: "", photoFreshmanPosition: "50% 50%", photoFreshmanScale: 1,
@@ -7001,9 +7022,26 @@ const API = {
   ownerError: "",
   invitationId: null,
   publications: [],
+  allPublications: [],
   selectedPublicationId: null,
   showArchivedPublications: false,
   inbox: { rsvp: [], wishes: [], photos: [] },
+  cleanup: { trash: [], loading: false, loaded: false },
+  async loadCleanup() {
+    let otherTrash = [];
+    try {
+      const result = await this.ownerRequest("cleanup-manage", { invitationId: this.invitationId, action: "list" });
+      otherTrash = Array.isArray(result.trash) ? result.trash : [];
+    } catch (error) {
+      // cleanup-manage for photos/messages may be deployed separately; keep publication trash usable.
+      if (error.status !== 404) throw error;
+    }
+    const versions = await this.ownerRequest("publication-manage", { invitationId: this.invitationId, action: "list_deleted" });
+    const versionTrash = Array.isArray(versions.trash) ? versions.trash : [];
+    this.cleanup.trash = [...versionTrash, ...otherTrash];
+    this.cleanup.loaded = true;
+    return this.cleanup.trash;
+  },
   async functionRequest(name, body = {}, extraHeaders = {}) {
     const { data: { session } = {} } = supabaseClient ? await supabaseClient.auth.getSession() : {};
     const bearer = session?.access_token || SUPABASE_PUBLIC_KEY;
@@ -7027,6 +7065,9 @@ const API = {
   async uploadStoryPhoto(file, slot) {
     if (!supabaseClient || !this.ownerReady || !this.invitationId) throw new Error("OWNER_SESSION_NOT_READY");
     if (!["freshman", "current"].includes(slot)) throw new Error("INVALID_PHOTO_SLOT");
+    const mime = String(file?.type || "").toLowerCase().split(";")[0];
+    if (!["image/jpeg", "image/png", "image/webp"].includes(mime)) throw new Error("unsupported_image_type");
+    if (!file || file.size < 1 || file.size > 15 * 1048576) throw new Error("file_size_limit");
     const { data: { session } = {} } = await supabaseClient.auth.getSession();
     if (!session?.access_token) throw new Error("OWNER_SESSION_EXPIRED");
     const form = new FormData();
@@ -7049,7 +7090,9 @@ const API = {
       if (!result.guest) return null;
       const published = result.invitation?.content;
       if (published && typeof published === "object" && !Array.isArray(published)) {
-        for (const key of ["sender", "name", "year", "date", "time", "venue", "address", "message", "quote", "hero", "photoFreshman", "photoCurrent", "heroMemoryId", "heroPosition", "heroScale", "photoFreshmanMemoryId", "photoFreshmanPosition", "photoFreshmanScale", "photoCurrentMemoryId", "photoCurrentPosition", "photoCurrentScale", "memoryFeaturePhotoId", "memoryFeaturePosition", "memoryFeatureScale"]) {
+        // Snapshot cũ chưa lưu dress: không được dùng nháp/local default để giả làm dữ liệu phiên bản.
+        if (!Object.prototype.hasOwnProperty.call(published, "dress")) D.dress = "";
+        for (const key of ["sender", "name", "year", "date", "time", "venue", "address", "message", "quote", "dress", "hero", "photoFreshman", "photoCurrent", "heroMemoryId", "heroPosition", "heroScale", "photoFreshmanMemoryId", "photoFreshmanPosition", "photoFreshmanScale", "photoCurrentMemoryId", "photoCurrentPosition", "photoCurrentScale", "memoryFeaturePhotoId", "memoryFeaturePosition", "memoryFeatureScale"]) {
           if (Object.prototype.hasOwnProperty.call(published, key)) {
             D[key] = typeof published[key] === "string" ? published[key] : "";
           }
@@ -7081,6 +7124,11 @@ const API = {
     return this.inbox.wishes;
   },
   async uploadMemory(file, token, consent) {
+    const mime = String(file?.type || "").toLowerCase().split(";")[0];
+    const isImage = ["image/jpeg", "image/png", "image/webp", "image/gif"].includes(mime);
+    const isVideo = ["video/mp4", "video/webm", "video/quicktime"].includes(mime);
+    if (!isImage && !isVideo) throw new Error("unsupported_media_type");
+    if (!file || file.size < 1 || (isImage && file.size > 15 * 1048576) || (isVideo && file.size > 50 * 1048576)) throw new Error("file_size_limit");
     const { data: { session } = {} } = supabaseClient ? await supabaseClient.auth.getSession() : {};
     const headers = { apikey: SUPABASE_PUBLIC_KEY, authorization: `Bearer ${session?.access_token || SUPABASE_PUBLIC_KEY}`, "x-guest-token": token };
     const form = new FormData(); form.append("file", file, file.name); form.append("consent", String(!!consent));
@@ -7090,11 +7138,21 @@ const API = {
     return data;
   },
   async uploadOwnerMemory(file) {
-    const { data: { session } = {} } = supabaseClient ? await supabaseClient.auth.getSession() : {};
-    if (!session?.access_token) throw new Error("owner_session_required");
-    const form = new FormData(); form.append("invitationId", this.invitationId); form.append("file", file, file.name);
+    if (!supabaseClient || !this.ownerReady || !this.invitationId) throw new Error("OWNER_SESSION_NOT_READY");
+    const mime = String(file?.type || "").toLowerCase().split(";")[0];
+    const isImage = ["image/jpeg", "image/png", "image/webp", "image/gif"].includes(mime);
+    const isVideo = ["video/mp4", "video/webm", "video/quicktime"].includes(mime);
+    if (!isImage && !isVideo) throw new Error("unsupported_media_type");
+    if (!file || file.size < 1 || (isImage && file.size > 15 * 1048576) || (isVideo && file.size > 50 * 1048576)) throw new Error("file_size_limit");
+    const { data: { session } = {} } = await supabaseClient.auth.getSession();
+    if (!session?.access_token) throw new Error("OWNER_SESSION_EXPIRED");
+    const form = new FormData();
+    form.append("invitationId", this.invitationId);
+    form.append("file", file, file.name || "owner-memory");
     const response = await fetch(`${SUPABASE_URL}/functions/v1/shared-memory-owner-upload`, {
-      method: "POST", headers: { apikey: SUPABASE_PUBLIC_KEY, authorization: `Bearer ${session.access_token}` }, body: form
+      method: "POST",
+      headers: { apikey: SUPABASE_PUBLIC_KEY, authorization: `Bearer ${session.access_token}` },
+      body: form
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || `HTTP_${response.status}`);
@@ -7102,51 +7160,48 @@ const API = {
   },
   async loadMemories(owner = false) {
     const result = await this.functionRequest("shared-memory-list", owner ? { invitationId: this.invitationId } : {}, owner ? {} : { "x-guest-token": currentGuest()?.token || "" });
-    this.inbox.photos = Array.isArray(result.photos) ? result.photos.map(x => ({ id:x.id, name:x.guestName || "Khách mời", src:x.src, status:x.status, filename:x.filename, mimeType:x.mimeType || "image/jpeg", mediaKind:String(x.mimeType || "").startsWith("video/") ? "video" : "image", createdAt:x.createdAt })) : [];
+    this.inbox.photos = Array.isArray(result.photos) ? result.photos.map(x => ({
+      id:x.id, name:x.guestName || "Khách mời",
+      uploaderType:x.uploaderType || (x.guestName === "Owner" ? "owner" : "guest"),
+      src:x.src, status:x.status, filename:x.filename,
+      mimeType:x.mimeType || "image/jpeg",
+      mediaKind:String(x.mimeType || "").startsWith("video/") ? "video" : "image",
+      createdAt:x.createdAt, isPinned:x.isPinned === true, pinnedAt:x.pinnedAt || null
+    })) : [];
     return this.inbox.photos;
   },
   async loadPublications(includeArchived = false) {
-    const result = await this.ownerRequest("publication-manage", { invitationId: this.invitationId, action: "list", includeArchived });
-    this.publications = Array.isArray(result.publications) ? result.publications : [];
-    const active = this.publications.find(x => x.is_active && !x.archived_at);
-    if (!this.selectedPublicationId || !this.publications.some(x => x.id === this.selectedPublicationId && x.is_active && !x.archived_at)) {
+    // Luôn giữ toàn bộ bản ghi chưa xóa mềm để tra cứu phiên bản gắn với link cũ.
+    // Danh sách hiển thị được lọc riêng; số thứ tự hiện tại do publication-manage tính lại.
+    const result = await this.ownerRequest("publication-manage", { invitationId: this.invitationId, action: "list", includeArchived: true });
+    this.allPublications = Array.isArray(result.publications) ? result.publications : [];
+    this.publications = includeArchived ? this.allPublications : this.allPublications.filter(x => !x.archived_at);
+    const active = this.allPublications.find(x => x.is_active && !x.archived_at && !x.deleted_at);
+    if (!this.selectedPublicationId || !this.allPublications.some(x => x.id === this.selectedPublicationId && x.is_active && !x.archived_at && !x.deleted_at)) {
       this.selectedPublicationId = active?.id || null;
     }
     return this.publications;
   },
   async connectOwner() {
-    // Chỉ chờ bootstrap để xác định Invitation. Sau đó mở Dashboard ngay,
-    // còn các khu vực độc lập được nạp song song ở nền.
     const bootstrap = await this.functionRequest("owner-bootstrap", {});
     this.invitationId = bootstrap.invitationId;
+    const list = await this.functionRequest("list-guests", { invitationId: this.invitationId });
+    D.guests = Array.isArray(list.guests) ? list.guests : [];
+    this.inbox.rsvp = Array.isArray(list.rsvps) ? list.rsvps : [];
+    await this.loadMemories(true);
     this.ownerReady = true;
-    this.ownerError = "";
-    S.ownerNote = "Đã vào khu vực Owner. Đang tải dữ liệu các mục…";
-    touch(); render();
-
-    const jobs = [
-      this.functionRequest("list-guests", { invitationId: this.invitationId }).then(list => {
-        D.guests = Array.isArray(list.guests) ? list.guests : [];
-        this.inbox.rsvp = Array.isArray(list.rsvps) ? list.rsvps : [];
-      }),
-      this.loadMemories(true),
-      this.loadPublications(false),
-      this.ownerRequest("invitation-story-photos", { action: "get", invitationId: this.invitationId, slot: "current" }).then(storyPhotos => {
-        D.photoFreshman = typeof storyPhotos.photoFreshman === "string" ? storyPhotos.photoFreshman : "";
-        D.photoCurrent = typeof storyPhotos.photoCurrent === "string" ? storyPhotos.photoCurrent : "";
-        if (!D.hero && !D.heroMemoryId) D.hero = D.photoCurrent || "";
-      }),
-      this.loadWishes(true)
-    ];
-    const results = await Promise.allSettled(jobs);
-    const failed = results.filter(x => x.status === "rejected");
-    if (failed.length) {
-      console.warn("Một số mục Owner chưa tải được", failed.map(x => x.reason));
-      S.ownerNote = `Đã vào Dashboard. ${failed.length} mục chưa tải được; có thể thử tải lại mục đó.`;
-    } else {
-      S.ownerNote = "";
+    await this.loadPublications(false);
+    try {
+      const storyPhotos = await this.ownerRequest("invitation-story-photos", { action: "get", invitationId: this.invitationId, slot: "current" });
+      D.photoFreshman = typeof storyPhotos.photoFreshman === "string" ? storyPhotos.photoFreshman : "";
+      D.photoCurrent = typeof storyPhotos.photoCurrent === "string" ? storyPhotos.photoCurrent : "";
+      if (!D.hero && !D.heroMemoryId) D.hero = D.photoCurrent || "";
+    } catch (photoError) {
+      console.warn("Không tải được ảnh hành trình từ máy chủ", photoError);
+      S.ownerNote = "Chưa tải được hai ảnh hành trình từ máy chủ. M có thể thử tải lại trang Owner.";
     }
-    touch(); render();
+    await this.loadWishes(true);
+    this.ownerError = ""; S.ownerNote = ""; touch(); render();
   },
   async initialize() {
     if (GUEST_ONLY) {
@@ -7235,7 +7290,7 @@ let D = (() => {
     return merged;
   } catch { return structuredClone(DEFAULT_DATA); }
 })();
-const S = { mode: "view", opened: false, opening: false, introPlayed: false, tab: "content", pic: 0, page: 0, albumPage: 0, rsvp: "", photoSrc: "", photoFile: null, photoFiles: [], ownerMemoryFiles: [], ownerNote: "", prevIdx: 0, invite: { status: "none" }, viewOpen: false, dataReady: false, openRequested: false };
+const S = { mode: "view", opened: false, opening: false, introPlayed: false, tab: "content", pic: 0, page: 0, albumPage: 0, rsvp: "", photoSrc: "", photoFile: null, selectedAlbumIds: [], ownerNote: "", prevIdx: 0, invite: { status: "none" }, viewOpen: false, dataReady: false, openRequested: false };
 
 /* Tự lưu nháp: lưu thật vào localStorage của trình duyệt này (không phải máy chủ) */
 let saveTimer;
@@ -7250,7 +7305,7 @@ function setSave(s) {
 
 async function toDataUrl(f, max = 1100, png = false) {
   if (!/^image\/(jpeg|png|webp)$/.test(f.type)) throw new Error("Chỉ nhận ảnh JPG, PNG hoặc WebP.");
-  if (f.size > 10 * 1048576) throw new Error("Ảnh quá lớn (tối đa 10 MB).");
+  
   const b = await createImageBitmap(f), k = Math.min(1, max / Math.max(b.width, b.height));
   const c = document.createElement("canvas"); c.width = b.width * k | 0; c.height = b.height * k | 0;
   c.getContext("2d").drawImage(b, 0, 0, c.width, c.height);
@@ -7267,7 +7322,14 @@ const photoPositionFor = key => String(D[key + "Position"] || "50% 50%");
 const photoScaleFor = key => Math.max(1, Math.min(3.5, Number(D[key + "Scale"] || 1)));
 const photoCropStyle = key => `object-position:${esc(photoPositionFor(key))};transform:scale(${photoScaleFor(key).toFixed(3)});transform-origin:center center`;
 const img = (src, cls = "ph", label = "Ảnh", position = "50% 50%", scale = 1) => src ? `<img class="${cls}" src="${esc(src)}" alt="" style="object-position:${esc(position)};transform:scale(${Math.max(1, Math.min(3.5, Number(scale)||1)).toFixed(3)});transform-origin:center center" loading="lazy" decoding="async">` : `<div class="${cls}">${esc(label)}</div>`;
-const gallery = () => [...D.album, ...API.inbox.photos.filter(p => p.status === "approved")];
+const gallery = () => {
+  const memories = API.inbox.photos.filter(p => p.status === "approved");
+  const byPinnedTime = (a, b) => (Date.parse(a.pinnedAt || a.createdAt || "") || 0) - (Date.parse(b.pinnedAt || b.createdAt || "") || 0);
+  const byNewest = (a, b) => (Date.parse(b.createdAt || "") || 0) - (Date.parse(a.createdAt || "") || 0);
+  const pinned = memories.filter(p => p.isPinned).sort(byPinnedTime);
+  const regular = memories.filter(p => !p.isPinned).sort(byNewest);
+  return [...pinned, ...D.album, ...regular];
+};
 const isVideoMedia = item => String(item?.mimeType || "").toLowerCase().startsWith("video/");
 const mediaThumbHTML = (item, index, total) => isVideoMedia(item)
   ? `<span class="media-video-thumb"><video src="${esc(item.src)}" muted playsinline preload="metadata"></video><span class="media-video-play" aria-hidden="true">▶</span><span class="media-video-label">VIDEO</span></span>`
@@ -7372,7 +7434,7 @@ function guestHTML() {
   const albumGridHTML = g.length
     ? albumPageItems.map((x, localIndex) => {
         const i = albumStart + localIndex;
-        return `<div class="memory-grid-item"><button type="button" class="tile ${isVideoMedia(x) ? "tile-video" : ""}" data-act="photo-open" data-i="${i}" aria-label="${isVideoMedia(x) ? "Xem video" : "Xem ảnh"} ${i + 1} / ${g.length}">${mediaThumbHTML(x, i, g.length)}</button></div>`;
+        return `<div class="memory-grid-item"><button type="button" class="tile ${isVideoMedia(x) ? "tile-video" : ""}" data-act="photo-open" data-i="${i}" aria-label="${isVideoMedia(x) ? "Xem video" : "Xem ảnh"} ${i + 1} / ${g.length}">${mediaThumbHTML(x, i, g.length)}</button>${gst && x.id ? `<label class="album-select-check"><input type="checkbox" data-act="album-select" data-id="${esc(x.id)}" ${S.selectedAlbumIds.includes(x.id) ? "checked" : ""} aria-label="Chọn mục ${i + 1}"></label>` : ""}</div>`;
       }).join("")
     : [0,1,2,3,4,5].map(i => `<button type="button" class="tile empty" data-act="photo-open" data-i="${i}" aria-label="Xem ảnh mẫu ${i + 1} / 6"><div class="ph"></div></button>`).join("");
   const heroImageKey = (D.heroMemoryId || D.hero) ? "hero" : "photoCurrent";
@@ -7663,18 +7725,19 @@ function guestHTML() {
       <h2 id="h-mem">Kỷ niệm</h2>
       <p class="muted">${g.length ? "Bấm vào một ảnh nhỏ để mở trình xem ảnh" : "Chưa có ảnh nào được đăng. Những ảnh kỷ niệm sẽ xuất hiện tại đây."}</p>
       <div class="memory-feature" aria-label="Lời nhắn và ảnh kỷ niệm nổi bật">
-        <div class="memory-note">${esc(D.memoryNote || D.message || D.quote || "Cảm ơn bạn đã là một phần thanh xuân của mình.")}</div>
+        <div class="memory-note">${esc(D.message || D.quote || "Cảm ơn bạn đã là một phần thanh xuân của mình.")}</div>
         <figure class="memory-feature-photo">${featuredMemory?.src ? `<img src="${esc(featuredMemory.src)}" alt="Ảnh kỷ niệm nổi bật" style="${photoCropStyle("memoryFeature")}" loading="eager" decoding="async">` : `<div class="memory-empty">Ảnh kỷ niệm nổi bật sẽ xuất hiện ở đây</div>`}</figure>
       </div>
+      ${gst ? `<div style="margin:0 auto 16px;max-width:520px"><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button type="button" class="btn o sm" data-act="album-download" style="flex:1;min-width:145px">Tải toàn bộ album ZIP</button><button type="button" class="btn sm" data-act="album-download" data-selected="1" style="flex:1;min-width:145px" ${S.selectedAlbumIds.length ? "" : "disabled"}>Tải mục đã chọn</button></div><label style="display:flex;justify-content:center;gap:8px;align-items:center;margin-top:10px;font-size:14px"><input type="checkbox" data-act="album-select-all" ${API.inbox.photos.length && S.selectedAlbumIds.length === API.inbox.photos.length ? "checked" : ""}>Chọn tất cả mục đã duyệt</label><p class="msg" id="album-download-status" role="status" aria-live="polite" style="margin:8px 0 0"></p></div>` : ""}
       ${albumPagerHTML}
       <div class="mgrid" id="mgrid">${albumGridHTML}</div>
       ${albumPagerHTML}
       <form class="card" data-form="photo" style="margin-top:24px" novalidate>
-        <h3 style="font-size:20px;margin-bottom:8px">Góp ảnh và video kỷ niệm</h3>
+        <h3 style="font-size:20px;margin-bottom:8px">Góp một tấm ảnh</h3>
         ${gst ? "" : `<p class="msg warn">${inviteMsg()}</p>`}
-        <div class="drop"><label class="btn o sm" for="pf" style="display:inline-flex">Chọn ảnh hoặc video</label><input id="pf" type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" class="sr" data-act="pic-file" ${gst ? "" : "disabled"}>
-          <div id="pp" class="muted">Có thể chọn nhiều ảnh/video cùng lúc. Ảnh tối đa 15 MB/tệp; video tối đa 50 MB/tệp.</div></div>
-        <label style="display:flex;gap:10px;align-items:flex-start;text-align:left;margin:14px 0;font-weight:400"><input id="pc2" type="checkbox" style="width:22px;height:22px;flex:none;accent-color:var(--rose)">Mình đồng ý cho chủ thiệp đăng các tệp đã chọn trong album.</label>
+        <div class="drop"><label class="btn o sm" for="pf" style="display:inline-flex">Chọn ảnh hoặc video</label><input id="pf" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" class="sr" data-act="pic-file" ${gst ? "" : "disabled"}>
+          <div id="pp" class="muted">Ảnh JPG, PNG, WebP, GIF: không giới hạn dung lượng trong ứng dụng. Video MP4, WebM, MOV tối đa 50 MB.</div></div>
+        <label style="display:flex;gap:10px;align-items:flex-start;text-align:left;margin:14px 0;font-weight:400"><input id="pc2" type="checkbox" style="width:22px;height:22px;flex:none;accent-color:var(--rose)">Mình đồng ý cho chủ thiệp đăng ảnh này trong album.</label>
         <button class="btn" style="width:100%" ${gst ? "" : "disabled"}>Gửi ảnh/video để chủ thiệp duyệt</button>
         <p class="msg" id="pm" role="status"></p>
         <p class="muted" style="margin:0">Ảnh và video chỉ hiển thị công khai sau khi chủ thiệp duyệt.</p>
@@ -7735,7 +7798,7 @@ function bookHTML() {
    5. KHU VỰC CHỦ THIỆP (giao diện + thao tác trên dữ liệu demo/nháp cục bộ)
    Bản thật: bắt buộc đăng nhập Owner phía máy chủ; thanh chế độ ở trên chỉ là demo.
    ===================================================================== */
-const TABS = [["content","Nội dung thiệp"],["event","Thông tin buổi lễ"],["guests","Khách mời"],["rsvp","RSVP"],["review","Duyệt lời chúc & ảnh"]];
+const TABS = [["content","Nội dung thiệp"],["event","Thông tin buổi lễ"],["guests","Khách mời"],["rsvp","RSVP"],["review","Duyệt lời chúc & ảnh"],["cleanup","Dọn dẹp dữ liệu"]];
 function ownerHTML() {
   if (!API.ownerReady) return `<main class="own"><div class="card" style="max-width:480px;margin:24px auto"><h2 style="font-size:24px;margin-bottom:8px">Đăng nhập Owner</h2><p class="muted">Khu vực quản lý thiệp chỉ dành cho tài khoản Owner được cấp quyền.</p><form data-form="owner-login" novalidate><div class="field"><label for="owner-email">Email</label><input id="owner-email" type="email" autocomplete="username" required placeholder="Email Owner"></div><div class="field"><label for="owner-password">Mật khẩu</label><input id="owner-password" type="password" autocomplete="current-password" required></div><button class="btn" style="width:100%">Đăng nhập</button><p class="msg" id="owner-login-msg" role="status">${esc(API.ownerError || "")}</p></form></div></main>`;
   const bind = (k, label, type = "text") => `<div class="field"><label for="b-${k}">${label}</label>${type === "area" ? `<textarea id="b-${k}" data-bind="${k}" rows="2">${esc(D[k])}</textarea>` : `<input id="b-${k}" data-bind="${k}" type="${type}" value="${esc(D[k])}">`}</div>`;
@@ -7748,7 +7811,7 @@ function ownerHTML() {
           <b>Ảnh lớn ở đầu thiệp</b>
           <p class="muted">Ảnh chính trong khung Spotify. Có thể chọn ảnh đã duyệt trong Album và căn vùng hiển thị.</p>
           <button type="button" class="btn sm" data-act="album-image-pick" data-target="hero">Chọn ảnh từ Album</button>
-          ${(D.hero || D.heroMemoryId) ? `<button type="button" class="btn o sm" data-act="album-image-adjust" data-target="hero">Căn chỉnh / cắt</button>` : ""}
+          ${D.heroMemoryId ? `<button type="button" class="btn o sm" data-act="album-image-adjust" data-target="hero">Căn chỉnh lại</button>` : ""}
           ${D.heroMemoryId ? `<button type="button" class="btn o sm" data-act="album-image-remove" data-target="hero">Bỏ ảnh đã chọn</button>` : ""}
         </div>
       </div>
@@ -7761,7 +7824,7 @@ function ownerHTML() {
             <label class="btn sm hero-file-label" for="story-photo-freshman">${D.photoFreshman ? "Thay ảnh" : "Tải ảnh lên"}</label>
             <input id="story-photo-freshman" type="file" accept="image/jpeg,image/png,image/webp" data-act="story-photo-file" data-slot="freshman" class="sr">
             <button class="btn sm" type="button" data-act="album-image-pick" data-target="photoFreshman">Chọn từ Album</button>
-            ${(D.photoFreshman || D.photoFreshmanMemoryId) ? `<button class="btn o sm" type="button" data-act="album-image-adjust" data-target="photoFreshman">Căn chỉnh / cắt</button>` : ""}
+            ${D.photoFreshmanMemoryId ? `<button class="btn o sm" type="button" data-act="album-image-adjust" data-target="photoFreshman">Căn chỉnh</button>` : ""}
             <button class="btn o sm" type="button" data-act="story-photo-del" data-slot="freshman" ${D.photoFreshman || D.photoFreshmanMemoryId ? "" : "disabled"}>Gỡ ảnh</button>
             <p class="msg" id="story-photo-msg-freshman" role="status"></p>
           </div>
@@ -7774,7 +7837,7 @@ function ownerHTML() {
             <label class="btn sm hero-file-label" for="story-photo-current">${(D.photoCurrent || D.photoCurrentMemoryId) ? "Thay ảnh" : "Tải ảnh lên"}</label>
             <input id="story-photo-current" type="file" accept="image/jpeg,image/png,image/webp" data-act="story-photo-file" data-slot="current" class="sr">
             <button class="btn sm" type="button" data-act="album-image-pick" data-target="photoCurrent">Chọn từ Album</button>
-            ${(D.photoCurrent || D.photoCurrentMemoryId) ? `<button class="btn o sm" type="button" data-act="album-image-adjust" data-target="photoCurrent">Căn chỉnh / cắt</button>` : ""}
+            ${D.photoCurrentMemoryId ? `<button class="btn o sm" type="button" data-act="album-image-adjust" data-target="photoCurrent">Căn chỉnh</button>` : ""}
             <button class="btn o sm" type="button" data-act="story-photo-del" data-slot="current" ${(D.photoCurrent || D.photoCurrentMemoryId) ? "" : "disabled"}>Gỡ ảnh</button>
             <p class="msg" id="story-photo-msg-current" role="status"></p>
           </div>
@@ -7791,78 +7854,87 @@ function ownerHTML() {
         </div>
       </div>
       <div class="fgrid c2">${bind("sender","Tên người gửi thiệp")}${bind("year","Năm tốt nghiệp")}${bind("name","Tên in trên thiệp (Enter để xuống dòng)","area")}${bind("quote","Câu trích dẫn")}</div>
-      ${bind("message","Lời nhắn trong Little Note","area")}
-      <p class="muted" style="margin:6px 0 12px">Hiển thị trong tấm Little Note ở phần đầu thiệp.</p>
-      ${bind("memoryNote","Lời nhắn riêng trong mục Kỷ niệm (Album)","area")}
-      <p class="muted" style="margin:6px 0 0">Hiển thị cạnh ảnh lớn nổi bật trong mục Kỷ niệm. Nội dung này độc lập với Little Note.</p>`,
-    event: `<div class="fgrid c2">
-        ${bind("date","Ngày tổ chức","date")}${bind("time","Giờ tổ chức","time")}
-        ${bind("venue","Địa điểm")}${bind("address","Địa chỉ")}
-        ${bind("dress","Gợi ý trang phục")}
-        ${bind("contactName","Tên hiển thị ở mục liên hệ")}
-        ${bind("contactPhone","Số điện thoại liên hệ","tel")}
-      </div>
-      ${bind("contactNote","Lời nhắn ở mục liên hệ","area")}
-      <div class="divider"></div>
-      <h3 style="font-size:19px;margin:0 0 8px">Lịch trình ngày lễ</h3>
-      <p class="muted" style="margin:0 0 12px">M có thể tự đổi giờ, tên hoạt động, thêm hoặc xóa từng dòng. Lịch trình chỉ thay đổi trên thiệp khách sau khi xuất bản.</p>
-      <div id="slist">${schedRows()}</div>
-      <button class="btn o sm" type="button" data-act="sched-add" style="margin-top:10px">＋ Thêm hoạt động</button>
-      <p class="muted" style="margin:10px 0 0">Các thông tin này được lưu cùng phiên bản thiệp khi nhấn Xuất bản.</p>`,
+      ${bind("message","Lời nhắn bên cạnh ảnh","area")}
+      <p class="muted" style="margin:6px 0 0">Lời nhắn này sẽ hiển thị ở cột bên phải ảnh trong phần đầu thiệp.</p>`,
+    event: `<div class="fgrid c2">${bind("date","Ngày tổ chức","date")}${bind("time","Giờ tổ chức","time")}${bind("venue","Địa điểm")}${bind("address","Địa chỉ")}</div>
+      <p class="muted" style="margin:6px 0 0">Thông tin ngày, giờ và địa điểm sẽ được cập nhật khi xuất bản thiệp.</p>`,
     guests: guestsPanel(),
     rsvp: rsvpPanel(),
-    review: reviewPanel()
+    review: reviewPanel(),
+    cleanup: cleanupPanel()
   };
   return `<main class="own"><div class="tabs" role="tablist">${TABS.map(([k, l]) => `<button role="tab" data-act="tab" data-k="${k}" aria-selected="${S.tab === k}">${l}${k === "review" ? ` <span class="chip">${pendingCount()}</span>` : ""}</button>`).join("")}</div>${real}${S.ownerNote ? `<div class="notice" role="status">${esc(S.ownerNote)}</div>` : ""}<div class="card" id="panel">${panels[S.tab]}</div></main>`;
 }
-const pendingCount = () => ["wishes", "photos"].reduce((n, k) => n + API.inbox[k].filter(x => x.status === "pending").length, 0);
-function schedRows() {
-  if (!Array.isArray(D.schedule)) D.schedule = [];
-  if (!D.schedule.length) return '<p class="muted">Chưa có hoạt động nào. Nhấn “Thêm hoạt động” để tạo lịch trình.</p>';
-  return D.schedule.map((item, i) => `<div class="item schedule-edit-row" style="display:grid;grid-template-columns:minmax(105px, .7fr) minmax(0, 2fr) auto;gap:8px;align-items:end;margin-bottom:8px">
-    <div class="field" style="margin:0"><label for="sched-time-${i}">Giờ</label><input id="sched-time-${i}" type="text" inputmode="numeric" placeholder="08:00" maxlength="5" data-sched="${i}:t" value="${esc(item.t || "")}"></div>
-    <div class="field" style="margin:0"><label for="sched-activity-${i}">Hoạt động</label><input id="sched-activity-${i}" type="text" placeholder="Tên hoạt động" data-sched="${i}:a" value="${esc(item.a || "")}"></div>
-    <button class="btn o sm" type="button" data-act="sched-del" data-i="${i}" aria-label="Xóa hoạt động ${i+1}">Xóa</button>
-  </div>`).join("");
+function cleanupPanel() {
+  const revoked = API.publications.filter(p => !p.is_active || p.archived_at);
+  const rejectedWishes = API.inbox.wishes.filter(x => x.status === "rejected");
+  const rejectedPhotos = API.inbox.photos.filter(x => x.status === "rejected");
+  const trash = API.cleanup.trash || [];
+  const item = (type, x, title, detail = "") => `<div class="item" style="margin:8px 0"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap"><div><b>${esc(title)}</b><div class="muted" style="font-size:12px">${esc(detail)}</div></div><button class="btn o sm" data-act="cleanup-item" data-op="soft_delete" data-type="${type}" data-id="${esc(x.id)}">Chuyển vào thùng rác</button></div></div>`;
+  return `<div class="notice" style="margin-bottom:14px">Dọn dẹp chỉ áp dụng cho link đã thu hồi/lưu trữ và nội dung đã bị từ chối. Snapshot phiên bản đã xuất bản được giữ nguyên. Xóa mềm trước; chỉ xóa vĩnh viễn trong Thùng rác.</div>
+    <h3 style="font-size:19px;margin:0 0 8px">Link phiên bản đã thu hồi / lưu trữ</h3>${revoked.map(x => item("publication", x, "Bản cũ #" + (x.invitation_versions?.version_number ?? "?"), x.is_active ? "Đã lưu trữ" : "Đã thu hồi · " + new Date(x.created_at).toLocaleString("vi-VN"))).join("") || '<p class="muted">Không có phiên bản nào cần dọn dẹp.</p>'}
+    <h3 style="font-size:19px;margin:18px 0 8px">Ảnh / video không được duyệt</h3>${rejectedPhotos.map(x => item("photo", x, x.name || "Khách mời", x.filename || x.createdAt || "Đã từ chối")).join("") || '<p class="muted">Không có ảnh hoặc video bị từ chối.</p>'}
+    <h3 style="font-size:19px;margin:18px 0 8px">Lời nhắn không được duyệt</h3>${rejectedWishes.map(x => item("wish", x, x.name || "Ẩn danh", x.msg || "Đã từ chối")).join("") || '<p class="muted">Không có lời nhắn bị từ chối.</p>'}
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:22px"><h3 style="font-size:19px;margin:0">Thùng rác</h3><button class="btn o sm" data-act="cleanup-refresh">Làm mới</button></div>
+    ${trash.map(x => `<div class="item" style="margin:8px 0"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><div><b>${esc(x.label || x.type || "Mục đã xóa")}</b><div class="muted" style="font-size:12px">${esc(x.deleted_at ? new Date(x.deleted_at).toLocaleString("vi-VN") : "Đã xóa mềm")}${x.type === "publication" ? " · Snapshot được giữ nguyên" : ""}</div></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn o sm" data-act="cleanup-item" data-op="restore" data-type="${esc(x.type)}" data-id="${esc(x.id)}">${x.type === "publication" ? "Khôi phục bản ghi" : "Khôi phục"}</button>${x.type === "publication" ? "" : `<button class="btn sm" data-act="cleanup-item" data-op="permanent_delete" data-type="${esc(x.type)}" data-id="${esc(x.id)}">Xóa vĩnh viễn</button>`}</div></div></div>`).join("") || '<p class="muted">Thùng rác đang trống.</p>'}
+    <p class="muted" style="margin-top:14px">Phiên bản đã thu hồi/lưu trữ được chuyển vào Thùng rác qua <code>publication-manage</code>; snapshot được giữ nguyên và link bị vô hiệu hóa. Dọn dẹp ảnh và lời nhắn cần Edge Function <code>cleanup-manage</code> riêng.</p>`;
 }
+const pendingCount = () => ["wishes", "photos"].reduce((n, k) => n + API.inbox[k].filter(x => x.status === "pending").length, 0);
 function guestsPanel() {
   const active = API.publications.filter(p => p.is_active && !p.archived_at);
   const selected = API.publications.find(p => p.id === API.selectedPublicationId);
-  const versionLabel = p => { const v = p.invitation_versions?.version_number; return "Phiên bản " + (v ?? "?") + (p.is_active ? " · Đang hoạt động" : " · Đã thu hồi") + (p.archived_at ? " · Đã lưu trữ" : ""); };
+  const versionLabel = p => {
+    const original = p.invitation_versions?.version_number ?? "?";
+    if (p.is_active && !p.archived_at && !p.deleted_at) return "Phiên bản " + (p.display_version_number ?? original) + " · Đang hoạt động";
+    return (p.archived_at ? "Đã lưu trữ" : "Đã thu hồi") + " · số cũ #" + original;
+  };
   return `${location.protocol === "file:" ? '<div class="notice">Bạn đang mở file trên máy nên link chỉ dùng được trên máy này. Hãy đưa trang lên host rồi mở từ địa chỉ thật để tạo link chia sẻ.</div>' : ""}
   <h3 style="font-size:19px;margin:0 0 8px">Các phiên bản đã xuất bản</h3><button class="btn o sm" data-act="publication-toggle-archive">${API.showArchivedPublications ? "Ẩn phiên bản lưu trữ" : "Hiện cả phiên bản lưu trữ"}</button>
   ${API.publications.length ? API.publications.map(p => `<div class="item" style="margin-bottom:9px"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>${esc(versionLabel(p))}</b><span class="muted">${new Date(p.created_at).toLocaleString("vi-VN")}</span></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${p.is_active && !p.archived_at ? `<button class="btn o sm" data-act="publication-revoke" data-id="${p.id}">Thu hồi toàn bộ link phiên bản này</button>` : ""}${!p.archived_at ? `<button class="btn o sm" data-act="publication-archive" data-id="${p.id}">Lưu trữ khỏi danh sách</button>` : `<button class="btn o sm" data-act="publication-restore" data-id="${p.id}">Khôi phục</button>`}</div></div>`).join("") : '<p class="muted">Chưa có phiên bản nào. Hãy chỉnh sửa nội dung rồi bấm Xuất bản trước khi tạo link khách mời.</p>'}
   <p class="muted">Mỗi lần Xuất bản tạo một phiên bản độc lập. Link của phiên bản cũ tiếp tục hiển thị đúng nội dung cũ cho đến khi bạn thu hồi phiên bản đó. Lưu trữ chỉ ẩn khỏi danh sách, không xóa Album hoặc Sổ lưu bút.</p>
   <div class="divider"></div>
   <h3 style="font-size:19px;margin:0 0 8px">Tạo link khách mời</h3>
-  <div class="field"><label for="pubselect">Chọn phiên bản để gắn link mới</label><select id="pubselect" data-act="publication-select">${active.map(p => `<option value="${p.id}" ${p.id === API.selectedPublicationId ? "selected" : ""}>Phiên bản ${p.invitation_versions?.version_number ?? "?"} · ${new Date(p.created_at).toLocaleDateString("vi-VN")}</option>`).join("")}</select></div>
+  <div class="field"><label for="pubselect">Chọn phiên bản để gắn link mới</label><select id="pubselect" data-act="publication-select">${active.map(p => `<option value="${p.id}" ${p.id === API.selectedPublicationId ? "selected" : ""}>Phiên bản ${p.display_version_number ?? p.invitation_versions?.version_number ?? "?"} · ${new Date(p.created_at).toLocaleDateString("vi-VN")}</option>`).join("")}</select></div>
   ${selected && selected.is_active && !selected.archived_at ? `<div class="field"><label for="gnames">Tên khách mời (mỗi dòng một người)</label><textarea id="gnames" rows="3" placeholder="Nguyễn Minh Anh&#10;Trần Hoàng Nam"></textarea></div><button class="btn sm" data-act="guest-add">Tạo link thiệp</button>` : '<p class="muted">Cần có một phiên bản đang hoạt động để tạo link. Hãy xuất bản thiệp trước.</p>'}
   <p class="msg" id="om" role="status"></p><div id="glist">${guestRows()}</div>
   <p class="muted">Mỗi khách có một link riêng. Thu hồi một khách chỉ vô hiệu hóa link đó; thu hồi phiên bản sẽ vô hiệu hóa tất cả link thuộc phiên bản. Khách không cần tài khoản hay mật khẩu.</p>`;
 }
-const guestRows = () => D.guests.map((g, i) => { const r = API.inbox.rsvp.find(x => x.token === g.token); const pub = API.publications.find(p => p.id === g.publication_id); const v = pub?.invitation_versions?.version_number;
-  return `<div class="item" style="margin-bottom:10px"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>${esc(g.name)}</b><span class="chip">${esc(r ? r.answer : "Chưa trả lời")}</span><span class="chip">Phiên bản ${v ?? "?"}</span><span class="chip">${g.status === "active" && pub?.is_active ? "Link hoạt động" : "Link đã thu hồi"}</span></div><input readonly id="lk${i}" aria-label="Link thiệp của ${esc(g.name)}" value="${esc(linkFor(g))}"><div style="display:flex;gap:8px"><button class="btn sm" data-act="guest-copy" data-i="${i}">Sao chép link</button>${g.status === "active" && pub?.is_active ? `<button class="btn o sm" data-act="guest-del" data-i="${i}">Thu hồi link</button>` : ""}</div></div>`; }).join("") || '<p class="muted">Chưa có khách nào.</p>';
+const guestRows = () => D.guests.map((g, i) => {
+  const r = API.inbox.rsvp.find(x => x.token === g.token);
+  const pub = (API.allPublications || API.publications).find(p => p.id === g.publication_id);
+  const isCurrent = !!(pub?.is_active && !pub?.archived_at && !pub?.deleted_at);
+  const v = isCurrent ? pub?.display_version_number : pub?.invitation_versions?.version_number;
+  const versionText = isCurrent ? `Phiên bản ${v ?? "?"}` : `Bản cũ #${v ?? "?"}`;
+  return `<div class="item" style="margin-bottom:10px"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>${esc(g.name)}</b><span class="chip">${esc(r ? r.answer : "Chưa trả lời")}</span><span class="chip">${esc(versionText)}</span><span class="chip">${g.status === "active" && pub?.is_active ? "Link hoạt động" : "Link đã thu hồi"}</span></div><input readonly id="lk${i}" aria-label="Link thiệp của ${esc(g.name)}" value="${esc(linkFor(g))}"><div style="display:flex;gap:8px"><button class="btn sm" data-act="guest-copy" data-i="${i}">Sao chép link</button>${g.status === "active" && pub?.is_active ? `<button class="btn o sm" data-act="guest-del" data-i="${i}">Thu hồi link</button>` : ""}</div></div>`;
+}).join("") || '<p class="muted">Chưa có khách nào.</p>';
 function rsvpPanel() {
   const r = API.inbox.rsvp, c = l => r.filter(x => x.answer === l).length;
   return `<div class="grid2" style="grid-template-columns:repeat(3,1fr);text-align:center;margin-bottom:14px">${["Mình sẽ tham dự","Mình không thể tham dự","Mình chưa chắc chắn"].map(l => `<div class="item"><b class="disp" style="font-size:28px;color:var(--rose)">${c(l)}</b><span class="muted">${l.replace("Mình ", "")}</span></div>`).join("")}</div>
   ${r.length ? `<div style="overflow-x:auto"><table><tr><th>Tên</th><th>Phản hồi</th><th></th></tr>${r.map(x => `<tr><td>${esc(x.name)}</td><td>${esc(x.answer)}</td><td>${x.demo ? '<span class="chip demo">Mẫu</span>' : ""}</td></tr>`).join("")}</table></div>` : '<p class="muted">Chưa có phản hồi nào.</p>'}`;
 }
 function reviewPanel() {
-  const row = (k, x, body) => `<div class="item" style="margin-bottom:10px"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>${esc(x.name)}</b>${x.demo ? '<span class="chip demo">Mẫu</span>' : ""}<span class="chip">${{pending:"Chờ duyệt",approved:"Đã duyệt",rejected:"Đã từ chối"}[x.status]}</span></div>${body}
-    <div style="display:flex;gap:8px">${x.status !== "approved" ? `<button class="btn sm" data-act="mod" data-k="${k}" data-id="${x.id}" data-s="approved">Duyệt</button>` : ""}${x.status !== "rejected" ? `<button class="btn o sm" data-act="mod" data-k="${k}" data-id="${x.id}" data-s="rejected">${x.status === "approved" ? "Gỡ xuống" : "Từ chối"}</button>` : ""}</div></div>`;
   const W = API.inbox.wishes, P = API.inbox.photos;
-  return `<h3 style="font-size:20px;margin-bottom:10px">Lời chúc</h3>${W.map(x => row("wishes", x, `<div class="hand">${esc(x.msg)}</div>`)).join("") || '<p class="muted">Chưa có lời chúc.</p>'}
-  <h3 style="font-size:20px;margin:18px 0 10px">Album kỷ niệm</h3>
-  <form class="item" data-form="owner-memory-upload" style="margin-bottom:14px" novalidate>
-    <b>Đăng ảnh/video từ thiết bị của chủ thiệp</b>
-    <p class="muted" style="margin:4px 0 10px">Chọn nhiều tệp cùng lúc. Ảnh tối đa 15 MB/tệp, video tối đa 50 MB/tệp. Tệp do Owner đăng sẽ xuất hiện ngay trong Album.</p>
-    <label class="btn o sm" for="owner-memory-files">Chọn nhiều ảnh/video</label>
-    <input id="owner-memory-files" type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" class="sr">
-    <div id="owner-memory-preview" class="muted" style="margin-top:8px">Chưa chọn tệp nào.</div>
-    <button class="btn sm" type="submit" style="margin-top:10px">Tải các tệp lên Album</button>
-    <p class="msg" id="owner-memory-status" role="status" aria-live="polite"></p>
-  </form>
-  ${P.length ? P.map(x => row("photos", x, String(x.mimeType || "").startsWith("video/") ? `<video class="thumb" style="max-width:220px;max-height:160px" src="${esc(x.src)}" controls playsinline preload="metadata"></video>` : `<img class="thumb" style="max-width:140px" src="${esc(x.src)}" alt="Ảnh khách gửi">`)).join("") : '<p class="muted">Chưa có ảnh hoặc video.</p>'}`;
+  const wishRow = x => `<div class="item" style="margin-bottom:10px"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>${esc(x.name)}</b>${x.demo ? '<span class="chip demo">Mẫu</span>' : ""}<span class="chip">${{pending:"Chờ duyệt",approved:"Đã duyệt",rejected:"Đã từ chối"}[x.status] || "Chưa rõ trạng thái"}</span></div><div class="hand">${esc(x.msg)}</div><div style="display:flex;gap:8px">${x.status !== "approved" ? `<button class="btn sm" data-act="mod" data-k="wishes" data-id="${x.id}" data-s="approved">Duyệt</button>` : ""}${x.status !== "rejected" ? `<button class="btn o sm" data-act="mod" data-k="wishes" data-id="${x.id}" data-s="rejected">${x.status === "approved" ? "Gỡ xuống" : "Từ chối"}</button>` : ""}</div></div>`;
+  const photoCard = x => {
+    const isVideo = String(x.mimeType || "").startsWith("video/");
+    const statusLabel = {pending:"Chờ duyệt",approved:"Đã duyệt",rejected:"Đã từ chối"}[x.status] || "Chưa rõ trạng thái";
+    const media = isVideo
+      ? `<video class="media-review-preview" src="${esc(x.src)}" controls playsinline preload="metadata" aria-label="Video kỷ niệm"></video>`
+      : `<img class="media-review-preview" src="${esc(x.src)}" alt="Ảnh ${esc(x.name || "người gửi")}" loading="lazy" decoding="async">`;
+    const pinControl = x.status === "approved" && x.id ? `<button type="button" class="btn o sm" data-act="memory-pin" data-id="${esc(x.id)}" data-pinned="${x.isPinned ? "1" : "0"}" aria-pressed="${x.isPinned ? "true" : "false"}">${x.isPinned ? "Bỏ ghim" : "Ghim ảnh"}</button>` : "";
+    const pinBadge = x.isPinned ? '<span class="chip">Đã ghim</span>' : "";
+    return `<article class="media-review-card"><div class="media-review-visual">${media}</div><div class="media-review-info"><div class="media-review-person"><b>${esc(x.name || "Khách mời")}</b><span class="chip">${statusLabel}</span>${pinBadge}</div><p class="muted">${esc(x.filename || (isVideo ? "Video kỷ niệm" : "Ảnh kỷ niệm"))}${x.createdAt ? ` · ${new Date(x.createdAt).toLocaleDateString("vi-VN")}` : ""}</p><div class="media-review-actions">${x.status !== "approved" ? `<button class="btn sm" data-act="mod" data-k="photos" data-id="${esc(x.id)}" data-s="approved">Duyệt</button>` : ""}${x.status !== "rejected" ? `<button class="btn o sm" data-act="mod" data-k="photos" data-id="${esc(x.id)}" data-s="rejected">${x.status === "approved" ? "Gỡ xuống" : "Từ chối"}</button>` : ""}${pinControl}</div></div></article>`;
+  };
+  const photoGroup = (type, title, subtitle) => {
+    const list = P.filter(x => (x.uploaderType || (x.name === "Owner" ? "owner" : "guest")) === type);
+    const pending = list.some(x => x.status === "pending");
+    const ownerUploader = type === "owner" ? `<div class="media-review-upload"><label class="btn o sm" for="owner-memory-file">Tải ảnh/video lên Album</label><input id="owner-memory-file" type="file" class="sr" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" data-act="owner-memory-file"><p id="owner-memory-upload-status" class="msg" role="status" aria-live="polite"></p></div>` : "";
+    return `<details class="media-review-group" ${pending ? "open" : ""}><summary><span class="media-review-heading"><b>${title}</b><small>${subtitle}</small></span><span class="media-review-count">${list.length} mục</span></summary>${ownerUploader}<div class="media-review-grid">${list.map(photoCard).join("") || '<p class="muted media-review-empty">Chưa có ảnh hoặc video trong khu vực này.</p>'}</div></details>`;
+  };
+  return `<h3 style="font-size:20px;margin-bottom:10px">Lời chúc</h3>${W.map(wishRow).join("") || '<p class="muted">Chưa có lời chúc.</p>'}
+  <h3 style="font-size:20px;margin:22px 0 10px">Ảnh và video kỷ niệm</h3><p class="muted" style="margin:-4px 0 12px">Ảnh được chia theo người đăng để Owner dễ quản lý và kiểm duyệt.</p>
+  ${photoGroup("owner", "Ảnh do Owner đăng", "Ảnh và video do chủ thiệp tải lên")}
+  ${photoGroup("guest", "Ảnh khách mời gửi", "Ảnh và video gửi qua link thiệp của khách mời")}`;
 }
 
 /* =====================================================================
@@ -8124,6 +8196,75 @@ const ACT = {
     }
     syncMusicButton();
   },
+  "album-download": async b => {
+    const gst = currentGuest();
+    const status = text => note("album-download-status", text, "warn");
+    if (!gst || !gst.token) return note("album-download-status", inviteMsg(), "err");
+    if (!window.JSZip) return note("album-download-status", "Không tải được thư viện tạo ZIP. Hãy tải lại trang và thử lại.", "err");
+    b.disabled = true;
+    b.textContent = "Đang chuẩn bị album…";
+    status("Đang lấy danh sách ảnh đã được chủ thiệp duyệt…");
+    try {
+      const result = await API.functionRequest(
+        "shared-album-download",
+        { invitationId: API.invitationId || undefined },
+        { "x-guest-token": gst.token }
+      );
+      let files = Array.isArray(result.files) ? result.files : [];
+      if (b.dataset.selected === "1") {
+        const selected = new Set(S.selectedAlbumIds);
+        files = files.filter(file => selected.has(file.id));
+      }
+      if (!files.length) {
+        status("Album hiện chưa có ảnh hoặc video nào được chủ thiệp duyệt để tải xuống.");
+        return;
+      }
+      if (files.length > 250 || files.reduce((sum, f) => sum + (Number(f.size) || 0), 0) > 300 * 1048576) {
+        status("Album quá lớn để đóng gói an toàn trên trình duyệt. Hãy liên hệ chủ thiệp.");
+        return;
+      }
+      const zip = new JSZip();
+      let completed = 0;
+      for (const file of files) {
+        const response = await fetch(file.url);
+        if (!response.ok) throw new Error("Không tải được một số tệp trong album.");
+        zip.file(file.filename || `anh-${completed + 1}`, await response.blob());
+        completed++;
+        status(`Đang tải tệp ${completed}/${files.length}…`);
+      }
+      status("Đang đóng gói file ZIP…");
+      const blob = await zip.generateAsync(
+        { type: "blob", compression: "DEFLATE", compressionOptions: { level: 5 } },
+        meta => status(`Đang nén album… ${Math.round(meta.percent)}%`)
+      );
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "Album-ky-niem-GRADUATE.zip";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      status(`Đã tạo album ZIP gồm ${files.length} ảnh/video.`);
+    } catch (error) {
+      status(error?.message || "Không thể tải album lúc này. Hãy thử lại sau.");
+      const el = $("#album-download-status");
+      if (el) el.className = "msg err";
+    } finally {
+      b.disabled = false;
+      b.textContent = b.dataset.selected === "1" ? "Tải mục đã chọn" : "Tải toàn bộ album ZIP";
+    }
+  },
+  "album-select": inp => {
+    const id = inp.dataset.id; if (!id) return;
+    if (inp.checked) { if (!S.selectedAlbumIds.includes(id)) S.selectedAlbumIds.push(id); }
+    else S.selectedAlbumIds = S.selectedAlbumIds.filter(x => x !== id);
+    const btn = document.querySelector('[data-act="album-download"][data-selected="1"]'); if (btn) btn.disabled = !S.selectedAlbumIds.length;
+  },
+  "album-select-all": inp => {
+    S.selectedAlbumIds = inp.checked ? API.inbox.photos.map(x => x.id).filter(Boolean) : [];
+    render();
+  },
   "return-cover": () => {
     if (!S.opened && !S.opening) return;
     clearFairyIntroTimers();
@@ -8251,29 +8392,112 @@ const ACT = {
   "guest-copy": async b => {
     const g = D.guests[+b.dataset.i];
     try { await navigator.clipboard.writeText(linkFor(g)); note("om", "Đã sao chép link của " + g.name + ".", "ok"); }
-    catch { const i = $("#lk" + b.dataset.i); i.select(); note("om", document.execCommand("copy") ? "Đã sao chép link của " + g.name + "." : "Không tự sao chép được, hãy chép link đang được chọn.", document.execCommand("copy") ? "ok" : "warn"); }
+    catch {
+      const i = $("#lk" + b.dataset.i);
+      if (!i) return note("om", "Không tìm thấy ô chứa link để sao chép.", "warn");
+      i.focus(); i.select();
+      const copied = document.execCommand("copy");
+      note("om", copied ? "Đã sao chép link của " + g.name + "." : "Không tự sao chép được, hãy chép link đang được chọn.", copied ? "ok" : "warn");
+    }
   },
   "pg-prev": () => page(-1), "pg-next": () => page(1),
   "pic-file": async (inp) => {
-    const files = [...(inp.files || [])]; if (!files.length) return;
+    const file = inp.files?.[0]; if (!file) return;
     try {
-      for (const file of files) {
-        const mime = (file.type || "").toLowerCase().split(";")[0];
-        const isImage = /^image\/(jpeg|png|webp|gif)$/.test(mime);
-        const isVideo = ["video/mp4", "video/webm", "video/quicktime"].includes(mime);
-        if (!isImage && !isVideo) throw new Error(`${file.name}: định dạng chưa được hỗ trợ.`);
-        if (isImage && file.size > 15 * 1048576) throw new Error(`${file.name}: ảnh vượt quá 15 MB.`);
-        if (isVideo && file.size > 50 * 1048576) throw new Error(`${file.name}: video vượt quá 50 MB.`);
-      }
-      S.photoFiles = files; S.photoFile = files[0] || null;
-      $("#pp").innerHTML = `<div style="display:grid;gap:8px;text-align:left;margin-top:8px">${files.map(file => {
-        const url = URL.createObjectURL(file);
-        return `<div style="display:flex;align-items:center;gap:10px;padding:7px;border:1px solid var(--line);border-radius:10px">${file.type.startsWith("video/") ? `<video src="${url}" muted playsinline preload="metadata" style="width:54px;height:54px;object-fit:cover;border-radius:8px"></video>` : `<img src="${url}" alt="" style="width:54px;height:54px;object-fit:cover;border-radius:8px">`}<span style="min-width:0;overflow-wrap:anywhere">${esc(file.name)}<small style="display:block">${(file.size/1048576).toFixed(1)} MB</small></span></div>`;
-      }).join("")}</div><b style="display:block;margin-top:8px">Đã chọn ${files.length} tệp · ${(files.reduce((sum,f)=>sum+f.size,0)/1048576).toFixed(1)} MB tổng cộng</b>`;
+      const mime = (file.type || "").toLowerCase().split(";")[0];
+      const isImage = /^image\/(jpeg|png|webp|gif)$/.test(mime);
+      const isVideo = ["video/mp4", "video/webm", "video/quicktime"].includes(mime);
+      if (!isImage && !isVideo) throw new Error("Chỉ nhận ảnh JPG, PNG, WebP, GIF hoặc video MP4, WebM, MOV.");
+      if (isImage && file.size > 15 * 1048576) throw new Error("Ảnh quá lớn (tối đa 15 MB).");
+      if (isVideo && file.size > 50 * 1048576) throw new Error("Video quá lớn (tối đa 50 MB).");
+      if (S.photoSrc) URL.revokeObjectURL(S.photoSrc);
+      S.photoFile = file; S.photoSrc = URL.createObjectURL(file);
+      $("#pp").innerHTML = isVideo
+        ? `<video src="${S.photoSrc}" controls playsinline muted style="display:block;max-width:100%;max-height:220px;margin:8px auto;border-radius:12px"></video><span>${esc(file.name)} · ${(file.size/1048576).toFixed(1)} MB</span>`
+        : `<img src="${S.photoSrc}" alt="Ảnh xem trước"><span>${esc(file.name)} · ${(file.size/1048576).toFixed(1)} MB</span>`;
       note("pm", "");
-    } catch (e) { S.photoFiles = []; S.photoFile = null; inp.value = ""; $("#pp").textContent = "Có thể chọn nhiều ảnh/video cùng lúc."; note("pm", e.message, "err"); }
+    } catch (e) { S.photoFile = null; S.photoSrc = ""; inp.value = ""; note("pm", e.message, "err"); }
   },
-  tab: b => { S.tab = b.dataset.k; S.ownerNote = ""; render(); },
+  "owner-memory-file": async inp => {
+    const file = inp.files?.[0]; if (!file) return;
+    const status = text => note("owner-memory-upload-status", text, "warn");
+    const mime = String(file.type || "").toLowerCase().split(";")[0];
+    const isImage = ["image/jpeg", "image/png", "image/webp", "image/gif"].includes(mime);
+    const isVideo = ["video/mp4", "video/webm", "video/quicktime"].includes(mime);
+    if (!isImage && !isVideo) { status("Chỉ nhận ảnh JPG, PNG, WebP, GIF hoặc video MP4, WebM, MOV."); inp.value = ""; return; }
+    if (isImage && file.size > 15 * 1048576) { status("Ảnh quá lớn (tối đa 15 MB)."); inp.value = ""; return; }
+    if (isVideo && file.size > 50 * 1048576) { status("Video quá lớn (tối đa 50 MB)."); inp.value = ""; return; }
+    inp.disabled = true; status("Đang tải lên Album…");
+    try {
+      await API.uploadOwnerMemory(file);
+      await API.loadMemories(true);
+      S.albumPage = 0;
+      S.ownerNote = "Đã tải ảnh/video lên Album. Mục này đã được duyệt và hiển thị với khách mời.";
+    } catch (error) {
+      S.ownerNote = error.message === "file_size_limit" ? "Ảnh tối đa 15 MB, video tối đa 50 MB." : error.message === "unsupported_media_type" ? "Định dạng tệp chưa được hỗ trợ." : "Tải ảnh/video lên chưa thành công: " + (error.message || "Lỗi máy chủ");
+    } finally {
+      inp.value = ""; inp.disabled = false;
+      render();
+    }
+  },
+  "memory-pin": async b => {
+    const photoId = b.dataset.id, nextPinned = b.dataset.pinned !== "1";
+    if (!photoId) return;
+    b.disabled = true;
+    try {
+      await API.ownerRequest("shared-memory-moderate", { photoId, isPinned: nextPinned });
+      await API.loadMemories(true);
+      S.albumPage = 0; S.pic = 0;
+      S.ownerNote = nextPinned ? "Đã ghim ảnh. Ảnh sẽ được ưu tiên ở đầu Album." : "Đã bỏ ghim ảnh. Ảnh trở về thứ tự thời gian thông thường.";
+    } catch (error) {
+      S.ownerNote = "Không thể cập nhật ghim ảnh: " + (error.message || "Lỗi máy chủ");
+    }
+    render();
+  },
+  "cleanup-refresh": async () => {
+    try { await API.loadCleanup(); await API.loadPublications(true); await API.loadMemories(true); await API.loadWishes(true); S.ownerNote = "Đã làm mới danh sách dọn dẹp."; }
+    catch (e) { S.ownerNote = "Chưa tải được Thùng rác: " + (e.message || "Lỗi máy chủ"); }
+    render();
+  },
+  "cleanup-item": async b => {
+    const op = b.dataset.op, type = b.dataset.type, id = b.dataset.id;
+    if (!op || !type || !id) return;
+    if (type === "publication" && op === "permanent_delete") {
+      S.ownerNote = "Snapshot phiên bản được giữ nguyên để bảo toàn lịch sử và liên kết dữ liệu; hãy dùng xóa mềm hoặc khôi phục bản ghi.";
+      render(); return;
+    }
+    const promptText = op === "permanent_delete" ? "Xóa vĩnh viễn mục này? Không thể khôi phục." : op === "restore" ? "Khôi phục mục này? Link phiên bản đã thu hồi sẽ không tự hoạt động lại." : "Chuyển mục này vào Thùng rác? Link của phiên bản sẽ bị vô hiệu hóa.";
+    if (!confirm(promptText)) return;
+    b.disabled = true;
+    try {
+      if (type === "publication") {
+        const action = op === "soft_delete" ? "soft_delete_publication" : op === "restore" ? "restore_deleted_publication" : "";
+        if (!action) throw new Error("Thao tác phiên bản không được hỗ trợ.");
+        await API.ownerRequest("publication-manage", { invitationId: API.invitationId, action, publicationId: id });
+        await API.loadCleanup(); await API.loadPublications(true);
+        S.ownerNote = op === "restore" ? "Đã khôi phục bản ghi phiên bản. Link cũ vẫn giữ trạng thái đã thu hồi." : "Đã chuyển phiên bản vào Thùng rác. Các phiên bản còn lại đã được đánh số lại.";
+      } else {
+        await API.ownerRequest("cleanup-manage", { invitationId: API.invitationId, action: op, type, id });
+        await API.loadCleanup(); await API.loadPublications(true); await API.loadMemories(true); await API.loadWishes(true);
+        S.ownerNote = op === "restore" ? "Đã khôi phục mục." : op === "permanent_delete" ? "Đã xóa vĩnh viễn mục." : "Đã chuyển mục vào Thùng rác.";
+      }
+    } catch (e) {
+      S.ownerNote = "Không thể thực hiện thao tác dọn dẹp: " + (e.message || "Lỗi máy chủ");
+    }
+    render();
+  },
+  tab: async b => {
+    S.tab = b.dataset.k; S.ownerNote = ""; render();
+    if (S.tab === "cleanup") {
+      API.cleanup.loaded = false;
+      try {
+        await Promise.all([API.loadCleanup(), API.loadPublications(true)]);
+      } catch (e) {
+        S.ownerNote = "Backend dọn dẹp chưa sẵn sàng: " + (e.message || "Lỗi máy chủ");
+      }
+      render();
+    }
+  },
   "story-photo-file": async inp => {
     const file = inp.files?.[0], slot = inp.dataset.slot;
     if (!file || !["freshman", "current"].includes(slot)) return;
@@ -8281,8 +8505,8 @@ const ACT = {
       S.ownerNote = "Chỉ nhận ảnh JPG, PNG hoặc WebP.";
       inp.value = ""; render(); return;
     }
-    if (file.size > 15 * 1048576) {
-      S.ownerNote = "Ảnh quá lớn (tối đa 15 MB mỗi ảnh).";
+    if (file.size < 1 || file.size > 15 * 1048576) {
+      S.ownerNote = "Ảnh hành trình tối đa 15 MB.";
       inp.value = ""; render(); return;
     }
     inp.disabled = true;
@@ -8297,10 +8521,9 @@ const ACT = {
         if (!D.hero && !D.heroMemoryId) D.hero = result.url;
       }
       touch();
-      S.ownerNote = (slot === "freshman" ? "Ảnh năm nhất" : "Ảnh hiện tại") + " đã tải lên. Đang mở khung căn chỉnh ảnh…";
-      openCropper(slot === "freshman" ? "photoFreshman" : "photoCurrent", result.url, { sourceUrl: result.url });
+      S.ownerNote = (slot === "freshman" ? "Ảnh năm nhất" : "Ảnh hiện tại") + " đã được lưu trên Supabase. Nhấn Xuất bản để khách nhìn thấy thay đổi.";
     } catch (error) {
-      S.ownerNote = error.message === "file_size_limit" ? "Ảnh vượt quá 15 MB." : error.message === "unsupported_image_type" ? "Định dạng ảnh hoặc nội dung file không hợp lệ." : "Tải ảnh chưa thành công: " + (error.message || "Lỗi máy chủ");
+      S.ownerNote = error.message === "file_size_limit" ? "Ảnh hành trình tối đa 15 MB." : error.message === "unsupported_image_type" ? "Định dạng ảnh hoặc nội dung file không hợp lệ." : "Tải ảnh chưa thành công: " + (error.message || "Lỗi máy chủ");
     } finally { inp.value = ""; render(); }
   },
   "story-photo-del": async b => {
@@ -8345,7 +8568,6 @@ const ACT = {
   "slot-file": inp => {
     const f = inp.files[0]; if (!f) return;
     if (!/^image\/(jpeg|png|webp)$/.test(f.type)) return note("om", "Chỉ nhận ảnh JPG, PNG hoặc WebP.", "err");
-    if (f.size > 15 * 1048576) return note("om", "Ảnh quá lớn (tối đa 15 MB).", "err");
     const r = new FileReader();
     r.onload = () => openCropper(+inp.dataset.idx, r.result);
     r.readAsDataURL(f);
@@ -8361,16 +8583,8 @@ const ACT = {
   "album-image-adjust": async b => {
     const target = b.dataset.target;
     b.disabled = true;
-    try {
-      if (D[target + "MemoryId"]) {
-        await API.loadMemories(true);
-        adjustAlbumImageTarget(target);
-      } else {
-        const src = target === "hero" ? D.hero : target === "photoFreshman" ? D.photoFreshman : target === "photoCurrent" ? D.photoCurrent : "";
-        if (!src) throw new Error("Ảnh chưa được tải lên.");
-        openCropper(target, src, { sourceUrl: src });
-      }
-    } catch (error) { S.ownerNote = "Chưa mở được ảnh để căn chỉnh: " + (error.message || "Lỗi máy chủ"); render(); }
+    try { await API.loadMemories(true); adjustAlbumImageTarget(target); }
+    catch (error) { S.ownerNote = "Chưa tải được ảnh để căn chỉnh: " + (error.message || "Lỗi máy chủ"); render(); }
     finally { if (b.isConnected) b.disabled = false; }
   },
   "album-image-remove": b => clearAlbumImageTarget(b.dataset.target),
@@ -8381,10 +8595,7 @@ const ACT = {
     S.ownerNote = "Đang tạo phiên bản xuất bản trên Supabase…"; render();
     try {
       const content = {
-        sender:D.sender, name:D.name, year:D.year, date:D.date, time:D.time, venue:D.venue, address:D.address,
-        dress:D.dress, contactName:D.contactName, contactPhone:D.contactPhone, contactNote:D.contactNote,
-        schedule:Array.isArray(D.schedule) ? D.schedule.filter(x => String(x.t || "").trim() || String(x.a || "").trim()).map(x => ({t:String(x.t || "").trim(),a:String(x.a || "").trim()})) : [],
-        message:D.message, memoryNote:D.memoryNote, quote:D.quote,
+        sender:D.sender, name:D.name, year:D.year, date:D.date, time:D.time, venue:D.venue, address:D.address, message:D.message, quote:D.quote, dress:D.dress || "",
         hero:D.hero || "", heroMemoryId:D.heroMemoryId || "", heroPosition:D.heroPosition || "50% 50%", heroScale:photoScaleFor("hero"),
         photoFreshman:D.photoFreshman || "", photoFreshmanMemoryId:D.photoFreshmanMemoryId || "", photoFreshmanPosition:D.photoFreshmanPosition || "50% 50%", photoFreshmanScale:photoScaleFor("photoFreshman"),
         photoCurrent:D.photoCurrent || "", photoCurrentMemoryId:D.photoCurrentMemoryId || "", photoCurrentPosition:D.photoCurrentPosition || "50% 50%", photoCurrentScale:photoScaleFor("photoCurrent"),
@@ -8468,23 +8679,6 @@ function page(d) {
 }
 
 document.addEventListener("click", e => { const b = e.target.closest("[data-act]"); if (b && b.tagName !== "INPUT") ACT[b.dataset.act](b, e); });
-document.addEventListener("change", e => {
-  if (e.target.id !== "owner-memory-files") return;
-  const files = [...(e.target.files || [])];
-  const valid = [], invalid = [];
-  for (const file of files) {
-    const mime = (file.type || "").toLowerCase().split(";")[0];
-    const image = /^image\/(jpeg|png|webp|gif)$/.test(mime);
-    const video = ["video/mp4", "video/webm", "video/quicktime"].includes(mime);
-    if ((image && file.size <= 15*1048576) || (video && file.size <= 50*1048576)) valid.push(file);
-    else invalid.push(file.name);
-  }
-  S.ownerMemoryFiles = valid;
-  const preview = $("#owner-memory-preview");
-  if (preview) preview.innerHTML = valid.length
-    ? `<b>Đã chọn ${valid.length} tệp</b><ul style="margin:6px 0;padding-left:20px">${valid.map(f=>`<li>${esc(f.name)} · ${(f.size/1048576).toFixed(1)} MB</li>`).join("")}</ul>${invalid.length?`<span class="msg err">Đã bỏ qua ${invalid.length} tệp không hợp lệ.</span>`:""}`
-    : "Chưa có tệp hợp lệ.";
-});
 document.addEventListener("change", e => { if (e.target.dataset.act) ACT[e.target.dataset.act](e.target); });
 document.addEventListener("input", e => {
   const t = e.target;
@@ -8515,44 +8709,16 @@ document.addEventListener("submit", async e => {
   } else if (k === "photo") {
     const gst = currentGuest();
     if (!gst) return note("pm", inviteMsg(), "err");
-    const files = S.photoFiles.length ? S.photoFiles : (S.photoFile ? [S.photoFile] : []);
-    if (!files.length) return note("pm", "Bạn chọn ít nhất một ảnh hoặc video trước nhé.", "err");
-    if (!$("#pc2").checked) return note("pm", "Bạn cần đồng ý cho đăng các tệp đã chọn.", "err");
-    const submitBtn = e.target.querySelector('button[type="submit"],button:not([type])'); submitBtn.disabled = true;
-    const failed = [];
-    for (let i=0;i<files.length;i++) {
-      note("pm", `Đang tải ${i+1}/${files.length}: ${files[i].name}`, "warn");
-      try { await API.uploadMemory(files[i], gst.token, true); } catch (err) { failed.push(files[i]); }
-    }
-    if (failed.length) {
-      S.photoFiles = failed; S.photoFile = failed[0] || null;
-      note("pm", `Đã gửi ${files.length-failed.length}/${files.length} tệp. Còn ${failed.length} tệp lỗi; chọn lại các tệp còn lại để gửi tiếp.`, "err");
-      const input = $("#pf");
-      if (input) { const dt = new DataTransfer(); failed.forEach(f=>dt.items.add(f)); input.files = dt.files; }
-    } else {
-      S.photoFiles = []; S.photoFile = null; e.target.reset();
-      $("#pp").textContent = "Đã gửi tất cả tệp. Có thể chọn thêm ảnh/video khác.";
-      note("pm", `Đã gửi thành công ${files.length} tệp. Tất cả đang chờ Owner duyệt.`, "ok");
-    }
-    submitBtn.disabled = false;
-  } else if (k === "owner-memory-upload") {
-    const files = S.ownerMemoryFiles || [];
-    if (!files.length) return note("owner-memory-status", "Chọn ít nhất một ảnh hoặc video trước nhé.", "err");
-    const submitBtn = e.target.querySelector('button[type="submit"]'); submitBtn.disabled = true;
-    const failed = [];
-    for (let i=0;i<files.length;i++) {
-      note("owner-memory-status", `Đang tải ${i+1}/${files.length}: ${files[i].name}`, "warn");
-      try { await API.uploadOwnerMemory(files[i]); } catch (err) { failed.push(files[i]); }
-    }
-    S.ownerMemoryFiles = failed;
-    if (failed.length) note("owner-memory-status", `Đã tải ${files.length-failed.length}/${files.length}. Còn ${failed.length} tệp lỗi; có thể chọn gửi lại.`, "err");
-    else {
-      e.target.reset(); S.ownerMemoryFiles = [];
-      const preview = $("#owner-memory-preview"); if (preview) preview.textContent = "Đã tải tất cả tệp lên Album.";
-      note("owner-memory-status", `Đã tải thành công ${files.length} tệp vào Album.`, "ok");
-      await API.loadMemories(true); render();
-    }
-    if (submitBtn?.isConnected) submitBtn.disabled = false;
+    if (!S.photoFile) return note("pm", "Bạn chọn ảnh hoặc video trước nhé.", "err");
+    if (!$("#pc2").checked) return note("pm", "Bạn cần đồng ý cho đăng ảnh.", "err");
+    const submitBtn = e.target.querySelector('button[type="submit"],button:not([type])'); submitBtn.disabled = true; note("pm", "Đang tải ảnh/video lên…", "warn");
+    try {
+      await API.uploadMemory(S.photoFile, gst.token, true);
+      if (S.photoSrc) URL.revokeObjectURL(S.photoSrc);
+      S.photoFile = null; S.photoSrc = ""; e.target.reset(); $("#pp").textContent = "Tệp đã được gửi. Bạn có thể chọn ảnh hoặc video khác.";
+      note("pm", "Đã gửi thành công. Tệp đang chờ Owner duyệt.", "ok");
+    } catch (err) { note("pm", err.message === "file_size_limit" ? "Ảnh tối đa 15 MB, video tối đa 50 MB." : err.message === "unsupported_media_type" || err.message === "unsupported_image_type" ? "Định dạng ảnh/video chưa được hỗ trợ." : "Gửi ảnh chưa thành công. Vui lòng thử lại.", "err"); }
+    finally { submitBtn.disabled = false; }
   } else if (k === "owner-login") {
     const email = $("#owner-email").value.trim(), password = $("#owner-password").value;
     const btn = e.target.querySelector("button"); btn.disabled = true; note("owner-login-msg", "Đang xác thực tài khoản…", "warn");
@@ -8704,7 +8870,7 @@ function mwDelete() {
 }
 async function mwCompress(f) {
   if (!/^image\/(jpeg|png|webp)$/.test(f.type)) throw new Error("Chỉ nhận ảnh JPG, PNG hoặc WebP.");
-  if (f.size > 10 * 1048576) throw new Error("Ảnh quá lớn (tối đa 10 MB).");
+  
   const b = await createImageBitmap(f), k = Math.min(1, 900 / Math.max(b.width, b.height));
   const c = document.createElement("canvas");
   c.width = Math.max(1, Math.round(b.width * k)); c.height = Math.max(1, Math.round(b.height * k));
@@ -8843,7 +9009,7 @@ function openCropper(idx, src, options = {}) {
   im.onload = () => {
     const vw = 300, vh = Math.round(vw / meta.ratio);
     const minScale = Math.max(vw / im.naturalWidth, vh / im.naturalHeight);
-    CROP = { idx, target: typeof idx === "string" ? idx : "", imageId: options.imageId || "", sourceUrl: options.sourceUrl || src, im, vw, vh, minScale, scale: minScale, x: 0, y: 0, drag: null };
+    CROP = { idx, target: typeof idx === "string" ? idx : "", imageId: options.imageId || "", im, vw, vh, minScale, scale: minScale, x: 0, y: 0, drag: null };
     const modal = document.createElement("div");
     modal.className = "crop-modal";
     modal.id = "cropModal";
@@ -8898,18 +9064,9 @@ function commitCrop() {
     const position = `${posX.toFixed(1)}% ${posY.toFixed(1)}%`;
     const zoom = Math.max(1, Math.min(3.5, CROP.scale / CROP.minScale));
     const id = CROP.imageId;
-    if (CROP.target === "hero") {
-      D.heroMemoryId = id; D.heroPosition = position; D.heroScale = zoom;
-      D.hero = id ? "" : CROP.sourceUrl;
-    }
-    else if (CROP.target === "photoFreshman") {
-      D.photoFreshmanMemoryId = id; D.photoFreshmanPosition = position; D.photoFreshmanScale = zoom;
-      D.photoFreshman = id ? "" : CROP.sourceUrl;
-    }
-    else if (CROP.target === "photoCurrent") {
-      D.photoCurrentMemoryId = id; D.photoCurrentPosition = position; D.photoCurrentScale = zoom;
-      D.photoCurrent = id ? "" : CROP.sourceUrl;
-    }
+    if (CROP.target === "hero") { D.heroMemoryId = id; D.heroPosition = position; D.heroScale = zoom; D.hero = ""; }
+    else if (CROP.target === "photoFreshman") { D.photoFreshmanMemoryId = id; D.photoFreshmanPosition = position; D.photoFreshmanScale = zoom; D.photoFreshman = ""; }
+    else if (CROP.target === "photoCurrent") { D.photoCurrentMemoryId = id; D.photoCurrentPosition = position; D.photoCurrentScale = zoom; D.photoCurrent = ""; }
     else if (CROP.target === "memoryFeature") { D.memoryFeaturePhotoId = id; D.memoryFeaturePosition = position; D.memoryFeatureScale = zoom; }
     touch(); closeCropper(); S.ownerNote = "Đã lưu ảnh và vùng cắt hiển thị. Ảnh gốc trong Album không bị thay đổi."; render();
     return;
