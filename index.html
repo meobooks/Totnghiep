@@ -7872,7 +7872,9 @@ function ownerHTML() {
       ${bind("memoryNote","Lời nhắn bên dưới Album Kỷ niệm","area")}
       <p class="muted" style="margin:6px 0 0">Lời nhắn này chỉ hiển thị bên dưới Album Kỷ niệm, độc lập với Little Note.</p>`,
     event: `<div class="fgrid c2">${bind("date","Ngày tổ chức","date")}${bind("time","Giờ tổ chức","time")}${bind("venue","Địa điểm")}${bind("address","Địa chỉ")}</div>
-      <p class="muted" style="margin:6px 0 0">Thông tin ngày, giờ và địa điểm sẽ được cập nhật khi xuất bản thiệp.</p>`,
+      ${bind("dress","Gợi ý trang phục","area")}
+      <p class="muted" style="margin:6px 0 0">Ví dụ: Áo dài hoặc tông hồng nhạt. Nội dung sẽ hiển thị trên thiệp sau khi Owner xuất bản phiên bản mới.</p>
+      <p class="muted" style="margin:6px 0 0">Thông tin ngày, giờ và địa điểm sẽ được cập nhật khi xuất bản thiệp.</p>`, 
     guests: guestsPanel(),
     rsvp: rsvpPanel(),
     review: reviewPanel(),
