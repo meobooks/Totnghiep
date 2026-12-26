@@ -7022,6 +7022,42 @@ const KEY = "graduate.draft.v1";
 const SUPABASE_URL = "https://wjksogxobcroadguqcgo.supabase.co";
 const SUPABASE_PUBLIC_KEY = "sb_publishable_LWNl_j5JRiBBVcUnvbe4Dg_9qhgvy_C";
 let supabaseClient = null;
+
+// Nén ảnh tĩnh ngay trên trình duyệt trước khi gửi Storage. GIF động được giữ nguyên.
+async function optimizeImageForUpload(file, maxEdge = 1920) {
+  const mime = String(file?.type || "").toLowerCase().split(";")[0];
+  if (!file || !["image/jpeg", "image/png", "image/webp"].includes(mime)) return file;
+  if (typeof createImageBitmap !== "function" || typeof File === "undefined") return file;
+
+  let bitmap;
+  try { bitmap = await createImageBitmap(file); }
+  catch { return file; }
+
+  try {
+    const longest = Math.max(bitmap.width, bitmap.height);
+    if (!longest) return file;
+    if (file.size <= 350 * 1024 && longest <= maxEdge) return file;
+
+    const ratio = Math.min(1, maxEdge / longest);
+    const width = Math.max(1, Math.round(bitmap.width * ratio));
+    const height = Math.max(1, Math.round(bitmap.height * ratio));
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const context = canvas.getContext("2d", { alpha: true });
+    if (!context) return file;
+    context.drawImage(bitmap, 0, 0, width, height);
+
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/webp", 0.82));
+    // Nếu trình duyệt không xuất WebP được hoặc kết quả không nhẹ hơn, giữ tệp gốc.
+    if (!blob || blob.type !== "image/webp" || blob.size < 1 || blob.size >= file.size) return file;
+    const baseName = String(file.name || "image").replace(/\.[^.]*$/, "") || "image";
+    return new File([blob], `${baseName}.webp`, { type: "image/webp", lastModified: file.lastModified });
+  } finally {
+    if (typeof bitmap.close === "function") bitmap.close();
+  }
+}
+
 const API = {
   configured: true,
   demo: false,
@@ -7080,10 +7116,11 @@ const API = {
     if (!file || file.size < 1 || file.size > 15 * 1048576) throw new Error("file_size_limit");
     const { data: { session } = {} } = await supabaseClient.auth.getSession();
     if (!session?.access_token) throw new Error("OWNER_SESSION_EXPIRED");
+    const optimizedFile = await optimizeImageForUpload(file);
     const form = new FormData();
     form.append("invitationId", this.invitationId);
     form.append("slot", slot);
-    form.append("file", file, file.name || `graduation-${slot}`);
+    form.append("file", optimizedFile, optimizedFile.name || `graduation-${slot}`);
     const response = await fetch(`${SUPABASE_URL}/functions/v1/invitation-story-photos`, {
       method: "POST",
       headers: { apikey: SUPABASE_PUBLIC_KEY, authorization: `Bearer ${session.access_token}` },
@@ -7122,7 +7159,13 @@ const API = {
   },
   async submit(kind, payload) {
     if (kind === "wishes") {
-      const result = await this.functionRequest("guestbook-submit", { message: payload.msg, invitationId: payload.invitationId || currentGuest()?.invitationId || this.invitationId || undefined });
+      const guest = currentGuest();
+      if (!guest?.token) throw new Error("INVALID_INVITE");
+      const result = await this.functionRequest(
+        "guestbook-submit",
+        { message: payload.msg, invitationId: payload.invitationId || guest.invitationId || this.invitationId || undefined },
+        { "x-guest-token": guest.token }
+      );
       return result;
     }
     if (kind !== "rsvp") throw new Error("FEATURE_NOT_CONNECTED");
@@ -7136,7 +7179,7 @@ const API = {
     const result = owner
       ? await this.ownerRequest("guestbook-list", { invitationId: this.invitationId })
       : await this.functionRequest("guestbook-list", currentGuest()?.invitationId ? { invitationId: currentGuest().invitationId } : {});
-    this.inbox.wishes = Array.isArray(result.messages) ? result.messages.map(x => ({ id:x.id, name:x.display_name || "Ẩn danh", msg:x.message, status:x.status || "approved", createdAt:x.created_at })) : [];
+    this.inbox.wishes = Array.isArray(result.messages) ? result.messages.map(x => ({ id:x.id, name:owner ? (x.display_name || "Ẩn danh") : "Ẩn danh", msg:x.message, status:x.status || "approved", createdAt:x.created_at })) : [];
     return this.inbox.wishes;
   },
   async uploadMemory(file, token, consent) {
@@ -7147,7 +7190,8 @@ const API = {
     if (!file || file.size < 1 || (isImage && file.size > 15 * 1048576) || (isVideo && file.size > 50 * 1048576)) throw new Error("file_size_limit");
     const { data: { session } = {} } = supabaseClient ? await supabaseClient.auth.getSession() : {};
     const headers = { apikey: SUPABASE_PUBLIC_KEY, authorization: `Bearer ${session?.access_token || SUPABASE_PUBLIC_KEY}`, "x-guest-token": token };
-    const form = new FormData(); form.append("file", file, file.name); form.append("consent", String(!!consent));
+    const optimizedFile = await optimizeImageForUpload(file);
+    const form = new FormData(); form.append("file", optimizedFile, optimizedFile.name || file.name); form.append("consent", String(!!consent));
     const response = await fetch(`${SUPABASE_URL}/functions/v1/shared-memory-upload`, { method: "POST", headers, body: form });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || `HTTP_${response.status}`);
@@ -7162,9 +7206,10 @@ const API = {
     if (!file || file.size < 1 || (isImage && file.size > 15 * 1048576) || (isVideo && file.size > 50 * 1048576)) throw new Error("file_size_limit");
     const { data: { session } = {} } = await supabaseClient.auth.getSession();
     if (!session?.access_token) throw new Error("OWNER_SESSION_EXPIRED");
+    const optimizedFile = await optimizeImageForUpload(file);
     const form = new FormData();
     form.append("invitationId", this.invitationId);
-    form.append("file", file, file.name || "owner-memory");
+    form.append("file", optimizedFile, optimizedFile.name || "owner-memory");
     const response = await fetch(`${SUPABASE_URL}/functions/v1/shared-memory-owner-upload`, {
       method: "POST",
       headers: { apikey: SUPABASE_PUBLIC_KEY, authorization: `Bearer ${session.access_token}` },
@@ -7386,7 +7431,7 @@ const carouselMediaHTML = (x, i, position) => {
   const near = position === "c" || position === "l" || position === "r";
   if (!near || !x?.src) return phSlide(i);
   if (isVideoMedia(x)) {
-    return `<video class="ph viewer-video" src="${esc(x.src)}" ${position === "c" ? "controls" : ""} playsinline preload="metadata" aria-label="Video kỷ niệm ${i + 1}"></video>`;
+    return `<video class="ph viewer-video" src="${esc(x.src)}" ${position === "c" ? "controls" : ""} playsinline preload="none" aria-label="Video kỷ niệm ${i + 1}"></video>`;
   }
   return img(x.src, "ph").replace('loading="lazy"', 'loading="eager" decoding="async"');
 };
@@ -7775,7 +7820,7 @@ function guestHTML() {
         <h3 style="font-size:20px;margin-bottom:8px">Góp một tấm ảnh</h3>
         ${gst ? "" : `<p class="msg warn">${inviteMsg()}</p>`}
         <div class="drop"><label class="btn o sm" for="pf" style="display:inline-flex">Chọn nhiều ảnh hoặc video</label><input id="pf" type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" class="sr" data-act="pic-file" ${gst ? "" : "disabled"}>
-          <div id="pp" class="muted">Ảnh JPG, PNG, WebP, GIF: không giới hạn dung lượng trong ứng dụng. Video MP4, WebM, MOV tối đa 50 MB.</div></div>
+          <div id="pp" class="muted">Ảnh JPG, PNG, WebP, GIF tối đa 15 MB (ảnh tĩnh tự nén WebP khi gửi). Video MP4, WebM, MOV tối đa 50 MB; video chỉ tải khi mở xem.</div></div>
         <label style="display:flex;gap:10px;align-items:flex-start;text-align:left;margin:14px 0;font-weight:400"><input id="pc2" type="checkbox" style="width:22px;height:22px;flex:none;accent-color:var(--rose)">Mình đồng ý cho chủ thiệp đăng ảnh này trong album.</label>
         <button class="btn" style="width:100%" ${gst ? "" : "disabled"}>Gửi ảnh/video để chủ thiệp duyệt</button>
         <p class="msg" id="pm" role="status"></p>
@@ -7813,9 +7858,9 @@ function bookHTML() {
   const comments = wishes.length
     ? `<div class="guestbook-comments" aria-label="Các lời chúc đã được duyệt">${wishes.map((x, i) => `
         <article class="guestbook-comment">
-          <div class="guestbook-avatar" aria-hidden="true">${esc((x.name || "?").trim().charAt(0).toUpperCase())}</div>
+          <div class="guestbook-avatar" aria-hidden="true">♡</div>
           <div class="guestbook-comment-body">
-            <div class="guestbook-comment-head"><strong>${esc(x.name || "Một người bạn")}</strong><span class="guestbook-heart" aria-hidden="true">♡</span></div>
+            <div class="guestbook-comment-head"><strong>Ẩn danh</strong><span class="guestbook-heart" aria-hidden="true">♡</span></div>
             <p>${esc(x.msg || "")}</p>
           </div>
         </article>`).join("")}</div>`
@@ -7824,7 +7869,7 @@ function bookHTML() {
     ${comments}
     <form class="guestbook-compose" data-form="wish" novalidate>
       <h3>Để lại một lời nhắn</h3>
-      <p class="guestbook-signed">Gửi lời chúc ẩn danh</p>
+      <p class="guestbook-signed">Tên người gửi chỉ hiển thị với chủ thiệp.</p>
       <div class="field"><label for="gm">Viết bình luận của cậu</label><textarea id="gm" maxlength="500" placeholder="Một lời chúc nhỏ, một kỷ niệm đáng nhớ..."></textarea></div>
       <div class="guestbook-compose-foot"><span class="muted" id="gc">0/500</span><button class="btn sm" type="submit">Gửi lời nhắn</button></div>
       <p class="msg" id="gt" role="status"></p>
@@ -7994,7 +8039,7 @@ function reviewPanel() {
     const isVideo = String(x.mimeType || "").startsWith("video/");
     const statusLabel = {pending:"Chờ duyệt",approved:"Đã duyệt",rejected:"Đã từ chối"}[x.status] || "Chưa rõ trạng thái";
     const media = isVideo
-      ? `<video class="media-review-preview" src="${esc(x.src)}" controls playsinline preload="metadata" aria-label="Video kỷ niệm"></video>`
+      ? `<video class="media-review-preview" src="${esc(x.src)}" controls playsinline preload="none" aria-label="Video kỷ niệm"></video>`
       : `<img class="media-review-preview" src="${esc(x.src)}" alt="Ảnh ${esc(x.name || "người gửi")}" loading="lazy" decoding="async">`;
     const pinControl = x.status === "approved" && x.id ? `<button type="button" class="btn o sm" data-act="memory-pin" data-id="${esc(x.id)}" data-pinned="${x.isPinned ? "1" : "0"}" aria-pressed="${x.isPinned ? "true" : "false"}">${x.isPinned ? "Bỏ ghim" : "Ghim ảnh"}</button>` : "";
     const pinBadge = x.isPinned ? '<span class="chip">Đã ghim</span>' : "";
@@ -8487,8 +8532,8 @@ const ACT = {
         const url = S.photoSrcs[index];
         const mime = String(file.type || "").toLowerCase();
         const media = mime.startsWith("video/")
-          ? `<video src="${url}" controls playsinline muted style="width:100%;height:112px;object-fit:cover;border-radius:10px"></video>`
-          : `<img src="${url}" alt="Ảnh xem trước ${index + 1}" style="width:100%;height:112px;object-fit:cover;border-radius:10px">`;
+          ? `<video src="${url}" controls playsinline muted preload="none" style="width:100%;height:112px;object-fit:cover;border-radius:10px"></video>`
+          : `<img src="${url}" alt="Ảnh xem trước ${index + 1}" loading="lazy" decoding="async" style="width:100%;height:112px;object-fit:cover;border-radius:10px">`;
         return `<div style="min-width:0;text-align:left">${media}<small style="display:block;overflow-wrap:anywhere;margin-top:4px">${esc(file.name)} · ${(file.size/1048576).toFixed(1)} MB</small></div>`;
       }).join("");
       $("#pp").innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;margin-top:8px">${preview}</div><p class="muted" style="margin:8px 0 0">Đã chọn ${valid.length} tệp. Có thể gửi cùng lúc.</p>`;
@@ -8616,7 +8661,7 @@ const ACT = {
     }
     inp.disabled = true;
     const msg = document.getElementById("story-photo-msg-" + slot);
-    if (msg) { msg.textContent = "Đang tải ảnh lên Supabase…"; msg.className = "msg warn"; }
+    if (msg) { msg.textContent = "Đang tối ưu và tải ảnh lên Supabase…"; msg.className = "msg warn"; }
     try {
       const result = await API.uploadStoryPhoto(file, slot);
       if (!result.url) throw new Error("upload_failed");
@@ -8876,7 +8921,7 @@ document.addEventListener("submit", async e => {
     const msg = $("#gm").value.trim();
     if (!msg) return note("gt", "Bạn viết lời chúc nhé.", "err");
     const btn = e.target.querySelector('button[type="submit"]'); if (btn) btn.disabled = true;
-    if (await send("wishes", {msg, invitationId: currentGuest()?.invitationId || API.invitationId || undefined}, "gt", "Đã gửi lời chúc ẩn danh, đang chờ chủ thiệp duyệt.")) {
+    if (await send("wishes", {msg, invitationId: currentGuest()?.invitationId || API.invitationId || undefined}, "gt", "Đã gửi lời chúc, đang chờ chủ thiệp duyệt.")) {
       $("#gm").value = ""; $("#gc").textContent = "0/500";
       try { await API.loadWishes(false); render(); } catch {}
     }
